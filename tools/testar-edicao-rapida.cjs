@@ -1,0 +1,94 @@
+const {chromium}=require('playwright');
+const assert=require('node:assert/strict');
+const url=require('node:url').pathToFileURL(require('node:path').join(__dirname,'../index.html')).href;
+(async()=>{
+ const browser=await chromium.launch({channel:'chrome',headless:true});
+ try {
+  const page=await browser.newPage({viewport:{width:1280,height:870}});
+  const errors=[];
+  page.on('pageerror',e=>{errors.push(e.message);console.error(e.message)});
+  page.setDefaultTimeout(8000);
+  const click=s=>page.click(s);
+  await page.goto(url);
+  const original=await page.evaluate(()=>{
+    const base={name:'Gardevoir',level:1014,power:4,quality:1.387,ivs:{hp:25,atk:21,def:32,spatk:30,spdef:10,spd:11},refino:{atk:3}};
+    const items=[{...base,id:'a'},{...base,id:'b',level:998},{...base,id:'c',name:'Sceptile',level:1560},{...base,id:'d',name:'Galarian Darmanitan Zen',level:2033}];
+    const data={items,activeIds:['a','c']};
+    localStorage.setItem(accountStorage(rosterKey),JSON.stringify(data));
+    localStorage.setItem(accountStorage(trainerKey),JSON.stringify({level:2100}));
+    marketBook.save({...base,level:1150});
+    return data;
+  });
+  await page.reload();
+  await click('#advancedPanel > summary');
+  const row=page.locator('#rosterList [data-index="0"]');
+  const field=row.locator('[data-action=level]');
+  const plus=row.locator('[data-step="1"]'), minus=row.locator('[data-step="-1"]');
+  const state=()=>page.evaluate(()=>JSON.parse(localStorage.getItem(accountStorage(rosterKey))));
+  await click('#farmTab');
+  const result=page.locator('[data-id="owned:a"] summary');
+  await result.waitFor();
+  assert.match(await result.innerText(),/1.014/);
+  await plus.click();
+  assert.equal(await field.inputValue(),'1.015');
+  assert.match(await result.innerText(),/1.015/);
+  await minus.click();
+  assert.deepEqual(await state(),original);
+  for(const raw of ['0','-1','','1.5','12abc']){
+    await field.fill(raw);
+    await field.blur();
+    assert.deepEqual(await state(),original);
+    assert.equal(await field.inputValue(),'1.014');
+  }
+  await field.fill('2.034');
+  await field.press('Enter');
+  await result.waitFor();
+  assert.match(await result.innerText(),/2.034/);
+  assert.equal(await page.locator('.roster-item').first().getAttribute('data-index'),'0');
+  await field.fill('23');
+  await field.press('Escape');
+  assert.equal(await field.inputValue(),'2.034');
+  await click('[data-roster-type="FAIRY"]');
+  await field.fill('1');
+  await field.blur();
+  assert.ok(await minus.isDisabled());
+  assert.equal(await page.locator('.roster-item').first().getAttribute('data-index'),'1');
+  await click('#resetRosterTypes');
+  await field.fill('1600');
+  await field.press('Tab');
+  original.items[0].level=1600;
+  assert.deepEqual(await state(),original);
+  assert.equal(await page.locator('.roster-item').nth(1).getAttribute('data-index'),'0');
+  await page.reload();
+  await click('#advancedPanel > summary');
+  assert.equal(await field.inputValue(),'1.600');
+  for(const width of [1280,940,890,860,780,600,375]){
+    await page.setViewportSize({width,height:865});
+    const overflow=await page.evaluate(()=>{const list=document.getElementById('rosterList');return Math.max(list.scrollWidth-list.clientWidth,document.documentElement.scrollWidth-innerWidth)});
+    console.log(width,overflow);
+    if(process.env.PREVIEW && [1280,890,375].includes(width)) await page.locator('#rosterList').screenshot({path:'outputs/lista-'+width+'.png'});
+    assert.ok(overflow<=1);
+  }
+  await page.setViewportSize({width:1280,height:865});
+  await click('#advancedPanel > summary');
+  await click('#pveTab');
+  await click('[data-type="Fada"]');
+  await page.fill('#pveSearch','Gardevoir');
+  await click('[data-compare="Gardevoir"]');
+  await click('.compare-editor summary');
+  await page.fill('#compareLevel','1250');
+  await click('#applyCandidateComparison');
+  const del=page.locator('[data-remove-comparison="Gardevoir"]');
+  await del.waitFor();
+  assert.equal(await del.count(),1);
+  if(process.env.PREVIEW) await page.locator('.pve-table').screenshot({path:'outputs/excluir-linha.png'});
+  await del.click();
+  assert.equal(await del.count(),0);
+  assert.equal(await page.locator('[data-edit-offer]').count(),1);
+  assert.equal(await page.locator('[data-compare="Gardevoir"]').count(),1);
+  assert.equal(await page.locator('.pve-table tr.mine[data-species="Gardevoir"]').count(),1);
+  assert.deepEqual(await state(),original);
+  assert.deepEqual(errors,[]);
+  console.log('Edição direta, filtros, persistência e exclusão isolada OK');
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});

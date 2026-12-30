@@ -1,0 +1,108 @@
+const {chromium}=require('playwright');
+const assert=require('node:assert/strict');
+const url=require('node:url').pathToFileURL(require('node:path').join(__dirname,'../index.html')).href;
+(async()=>{
+  const browser=await chromium.launch({channel:'chrome',headless:true});
+  try {
+    const page=await browser.newPage({viewport:{width:1340,height:850}});
+    const errors=[];
+    page.on('pageerror',e=>errors.push(e.message));
+    page.setDefaultTimeout(6000);
+    await page.goto(url);
+    const choose=n=>page.selectOption('#accountPicker',String(n));
+    const checkLayout=async()=>{
+      const [day,account,tabs]=await Promise.all(['.season-bar','.advanced','.app-tabs'].map(s=>page.locator(s).boundingBox()));
+      assert.ok(day.y+day.height<=account.y);
+      const {width,height}=page.viewportSize();
+      if(width>900) assert.ok(tabs.x+tabs.width<=account.x);
+      else assert.ok(tabs.y+tabs.height<=height+1 && tabs.y>=height-90);
+      assert.ok((await page.locator('#accountPicker').boundingBox()).width>=90);
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+    };
+    const preview=async name=>{
+      await checkLayout();
+      if(process.env.ACCOUNT_PREVIEW) await page.screenshot({path:'outputs/contas-'+name+'.png'});
+    };
+    const species=['Cranidos','Buizel','Wingull','Snover'];
+    const bikes=['2','1','2.6','3'];
+    await page.selectOption('#dayType','POISON');
+    await page.click('#preyBox summary');
+    for(let i=0;i<4;i++){
+      await choose(i+1);
+      assert.equal(await page.inputValue('#bike'),'1');
+      assert.equal(await page.inputValue('#preySpecies'),'');
+      await page.fill('#trainerLevel',String(1602+i));
+      await page.fill('#xpBonus','415,5');
+      await page.selectOption('#bike',bikes[i]);
+      await page.fill('#preySpecies',species[i]);
+      await page.selectOption('#preyBonus','damage');
+      await page.click('.prey-stars button:nth-child('+(i+1)+')');
+    }
+    await page.reload();
+    await page.click('#preyBox summary');
+    for(const [i,tab] of ['#levelTab','#matchTab','#farmTab','#pveTab'].entries()){
+      await page.click(tab);
+      await choose(i+1);
+      await checkLayout();
+      assert.equal(await page.inputValue('#dayType'),'POISON');
+      assert.equal(await page.inputValue('#bike'),bikes[i]);
+      assert.equal(await page.inputValue('#preySpecies'),species[i]);
+      assert.equal(await page.evaluate(name=>prey.get({name}).damage,species[i]),1+(i+1)/10);
+      assert.equal(await page.locator('.prey-stars .gold').count(),i+1);
+    }
+    await page.click('#bestiaryTab');
+    await choose(1);
+    await page.click('[data-prey-slot="1"]');
+    await page.fill('#preySpecies','Buizel');
+    await page.selectOption('#preyBonus','spawn');
+    await page.click('.prey-stars button:nth-child(3)');
+    await preview('desktop');
+    await page.click('#preyBox summary');
+    await preview('resumo');
+    const toggle=()=>page.click('#advancedPanel > summary');
+    await toggle();
+    assert.equal(await page.locator('#advancedPanel .roster-tabs button').count(),2);
+    assert.ok(await page.isVisible('#newProfile'));
+    await preview('avancadas');
+    await page.click('#newProfile');
+    await page.click('#profilePanel .sheet-manual > summary');
+    await page.fill('#ownedSpeciesSearch','Sceptile');
+    await page.fill('#ownedLevel','1558');
+    await toggle();
+    assert.ok(!await page.isVisible('#profilePanel'));
+    await toggle();
+    assert.equal(await page.inputValue('#ownedLevel'),'1558');
+    await page.click('#saveProfile');
+    await toggle();
+    assert.deepEqual(await page.evaluate(()=>activeProfiles().map(p=>p.name)),['Sceptile']);
+    await toggle();
+    await page.click('[data-action="edit"]');
+    await page.click('#cancelProfile');
+    assert.ok(await page.isVisible('#rosterPanel'));
+    await page.click('#marketTab');
+    await page.click('#newOffer');
+    await page.click('#cancelProfile');
+    assert.ok(await page.isVisible('#marketPanel'));
+    await toggle();
+    await choose(2);
+    assert.equal(await page.locator('#advancedPanel').evaluate(el=>el.open),false);
+    await toggle();
+    await page.click('#rosterTab');
+    await choose(1);
+    assert.ok(await page.isVisible('#newProfile'));
+    await toggle();
+    await page.setViewportSize({width:375,height:900});
+    await preview('mobile');
+    await toggle();
+    await preview('mobile-avancadas');
+    await toggle();
+    await page.click('#preyBox summary');
+    await preview('mobile-prey');
+    await choose(2);
+    assert.equal(await page.evaluate(()=>prey.get({name:'Buizel'}).extras),0);
+    await choose(1);
+    assert.equal(await page.evaluate(()=>prey.get({name:'Buizel'}).extras),3);
+    assert.deepEqual(errors,[]);
+    console.log('Contas, cartelas, bike e layout OK');
+  } finally {await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1});
