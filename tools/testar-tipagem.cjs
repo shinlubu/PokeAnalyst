@@ -40,7 +40,9 @@ const url=require('node:url').pathToFileURL(require('node:path').join(__dirname,
     await day('DRAGON');
     await click('#bestiaryTab');
     await click('button[data-type="Fogo"]');
-    assert.match(await page.innerText('.trio'),/bônus de Dragão/);
+    assert.match(await page.innerText('#result-sub'),/Dia de Dragão/);
+    assert.equal(await page.locator('.trio, #trioFilter, #trioLimit').count(),0);
+    assert.match(await page.innerText('.overview-heading'),/Top 3 por combinação/);
     await page.reload();
     await day('DRAGON');
     assert.ok(await page.isChecked('#noviceShield'));

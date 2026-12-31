@@ -232,15 +232,7 @@
     .compare-grid label{min-width:0;font-size:.76rem}
     .advanced-actions button,.reset,.species-option{font-family:inherit;font-size:.82rem}
     .footer{line-height:1.55;max-width:900px;margin:22px auto;color:var(--muted)}
-    .trio,.overview-heading{grid-column:1/-1}
-    .trio .group-title span:last-child{color:var(--accent);font-size:.82rem}
-    .trio-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px}
-    .trio-list details{background:#111a26;border:1px solid var(--line);border-radius:10px;padding:12px;font-size:.85rem}
-    .trio-list summary{cursor:pointer;font-weight:700}
-    .trio-list small{display:block;margin:7px 0;color:var(--muted);font-weight:500;line-height:1.5}
-    .trio-list b{color:var(--accent);font-size:.8rem}
-    .trio-list p{line-height:1.55;margin:10px 0 0;font-size:.8rem}
-    .overview-heading{font-size:.92rem;margin:10px 0 0}
+    .overview-heading{grid-column:1/-1;font-size:.92rem;margin:10px 0 0}
     .daily-controls[hidden]{display:none}
     [hidden]{display:none!important}
     .season-bar{display:flex;align-items:center;flex-wrap:wrap;gap:10px 20px;margin-top:18px}
@@ -512,7 +504,7 @@
       <h1>Análise Pokémon</h1>
       <button type="button" class="guide-link" data-icon="help" data-guide="active" aria-haspopup="dialog">Como usar</button>
     </div>
-    <p class="intro">Busque um Pokémon para ver quem o derrota ou onde ele rende mais. Escolha um tipo para montar um trio.</p>
+    <p class="intro">Busque um Pokémon para ver quem o derrota ou onde ele rende mais. Escolha um tipo para ver os melhores atacantes por combinação.</p>
     <section class="advanced" aria-label="Conta e opções avançadas">
       <div class="account-bar">
         <form id="accountForm" hidden>
@@ -791,7 +783,6 @@
           <div class="field"><label for="pveOrder">Ordenar por</label><select id="pveOrder"><option value="current">Pontos PvE</option><option value="base">Pontos base</option></select></div>
           <div class="field"><label for="pveSearch">Buscar na lista</label><input type="search" id="pveSearch" placeholder="Nome ou nº da Pokédex"></div>
         </div>
-        <div class="field target-field" id="trioFilter"><label for="trioLimit">Nível máximo da hunt dos atacantes do trio</label><input id="trioLimit" type="number" min="1" step="1" placeholder="Sem limite"></div>
         <div class="field target-field"><label for="targetCombo">Combinação de tipos</label><select id="targetCombo" disabled></select></div>
         <div class="field target-field"><label for="targetPokemon">Pokémon para derrotar</label><select id="targetPokemon" disabled><option value="">Escolha primeiro um tipo</option></select></div>
         <div class="field target-field"><label for="rankingOrder">Ordenar por</label><select id="rankingOrder"><option value="average">Pontos atuais</option><option value="base">Pontos base</option><option value="kills">Abates/h</option><option value="xp">XP/h</option></select></div>
@@ -844,7 +835,7 @@
         <p><b>Contra ele.</b> Quer completar o Bestiário do Snover? Busque Snover pelo nome ou número da Pokédex. Confira os atacantes recomendados e ordene por <b>Abates/h</b> para priorizar derrotas.</p>
         <p><b>Com ele.</b> Quer usar seu Charizard? Selecione Charizard e ordene as hunts por <b>XP/h</b>. Marque <b>Agrupar por hunt</b> para ver seu exemplar, anúncios e média juntos em cada alvo. Use <b>Só hunts liberadas</b> para respeitar o nível do treinador.</p>
         <p><b>Meus, Mercado e Média</b> filtram as origens exibidas. A média estima IVs, potência e qualidade pelas chances de captura. Ela usa o nível do treinador + 5 ou, se estiver em branco, o nível do alvo.</p>
-        <p><b>Trio por tipo.</b> Em Contra ele, escolha só um tipo, como Planta. O trio tenta cobrir as combinações desse tipo. A porcentagem compara os pontos do trio com a melhor escolha disponível para cada hunt.</p>
+        <p><b>Desempate.</b> Se dois atacantes tiverem os mesmos pontos atuais na tabela, aparece primeiro quem tiver mais pontos base. Quando as duas pontuações empatam, a lista usa a ordem alfabética.</p>
         <p>Use os filtros de <b>Mega Pokémon</b> e <b>Outland</b> para incluir essas espécies entre os atacantes. O <b>Cenário da hunt</b> mostra como o app estima o tempo no mapa.</p>
       </details>
       <details id="guide-levelTab">
@@ -879,7 +870,7 @@
       </details>
       <details id="guide-scores" data-keywords="kills farm dps">
         <summary data-icon="chart">Pontos, abates/h e XP/h</summary>
-        <p><b>Pontos base na Análise Pokémon</b> medem o potencial dos golpes com os atributos puros da espécie. Entram potência e recarga dos golpes, afinidade de tipo, fraquezas e defesas do alvo. No Ranking PvE, a coluna base já simula o combate no nível de comparação.</p>
+        <p><b>Pontos base</b> usam a mesma simulação na Análise Pokémon, nas hunts por nível e no Ranking PvE. A espécie luta com os atributos puros no nível do treinador + 5. Sem treinador, vale o nível de cada hunt. A referência mantém a bicicleta e os bônus da conta, sem IVs, potência, qualidade, shiny, refino ou golpes extras.</p>
         <p><b>Pontos atuais e PvE</b> refletem o ritmo estimado. Quanto menos tempo por abate, maior a pontuação. Para um alvo, divida 1.000.000 pelos segundos por abate. Com 5 segundos, são <b>200.000 pontos e 720 abates/h</b>.</p>
         <p><b>XP/h</b> multiplica os abates por hora pela experiência de cada alvo com o bônus da conta. Uma hunt com menos abates pode render mais XP se cada alvo valer mais.</p>
         <p><b>Por que o jogo pode variar?</b> A simulação considera recargas, dano que sobra no último golpe, deslocamento e variação de HP. O tempo do mapa pode ser estimado. Compare sessões com os mesmos níveis, bônus e equipamentos.</p>
@@ -966,7 +957,7 @@
   <script src="mercado.js?v=4"></script>
   <script src="ginasios.js?v=1"></script>
   <script src="bonus-bestiario.js?v=1"></script>
-  <script src="bestiario.js?v=5"></script>
+  <script src="bestiario.js?v=6"></script>
   <script>
     const types=['Normal','Fogo','Água','Elétrico','Planta','Gelo','Lutador','Veneno','Terrestre','Voador','Psíquico','Inseto','Pedra','Fantasma','Dragão','Sombrio','Aço','Fada'];
     const colors={Normal:'#a8a77a',Fogo:'#ee8130',Água:'#6390f0',Elétrico:'#f7d02c',Planta:'#7ac74c',Gelo:'#96d9d6',Lutador:'#c22e28',Veneno:'#a33ea1',Terrestre:'#e2bf65',Voador:'#a98ff3',Psíquico:'#f95587',Inseto:'#a6b91a',Pedra:'#b6a136',Fantasma:'#735797',Dragão:'#6f35fc',Sombrio:'#705746',Aço:'#b7b7ce',Fada:'#d685ad'};
@@ -1774,11 +1765,6 @@
     const shield = document.querySelector('#noviceShield');
     const megaFilter = document.querySelector('#includeMegas');
     const outlandFilter = document.querySelector('#includeOutland');
-    const trioLimit = document.querySelector('#trioLimit');
-    trioLimit.addEventListener('change', () => {
-      if (!trioLimit.validity.valid) trioLimit.value = '';
-      render();
-    });
 
     function comboName(mon) {
       const other = mon.types.map(t => typeNames[t]).find(t => t !== filterType);
@@ -1998,23 +1984,19 @@
       return huntMultiplier(raw);
     }
 
-    function basePoints(mon, targets, factors) {
-      const physical = mon.atk;
-      const special = mon.spatk;
-      const defenses = {F:0,E:0};
-      for (const target of targets) {
-        defenses.F += 100 / Math.max(1,target.def);
-        defenses.E += 100 / Math.max(1,target.spdef);
-      }
-      let points = 0;
-      for (const move of mon.moves) {
-        if (!move.cooldown || !typeNames[move.type]) continue;
-        const stat = move.category === 'F' ? physical : special;
-        const stab = mon.types.includes(move.type) ? 1.5 : 1;
-        const factor = factors ? factors[move.type] : effectiveness(move.type);
-        points += stat * move.power * 0.3 / move.cooldown * stab * factor * defenses[move.category] / targets.length;
-      }
-      return points;
+    // Sem treinador, prepareMatch usa o nível de cada hunt real do grupo.
+    // Só os alvos genéricos do Ranking PvE têm nível de comparação manual.
+    function baseProfile(targets) {
+      const level=purchaseLevel ?? (targets[0].name
+        ? (targets.length===1 ? targets[0].huntLevel : undefined)
+        : Number(pveLevel.value));
+      return {pure:true,level};
+    }
+    function basePoints(mon,targets,cache) {
+      if (cache?.has(mon)) return cache.get(mon).score;
+      const result=estimate(mon,targets,baseProfile(targets));
+      cache?.set(mon,result);
+      return result.score;
     }
 
     const threatCache = new WeakMap();
@@ -2313,14 +2295,14 @@
       if (temporaryProfile) profiles.push(temporaryProfile);
       return profiles;
     }
-    function averagesFor(targets,leader=false) {
-      const key = [targets.map(t=>t.name).sort().join('/'),bikeInput.value,purchaseLevel,
+    function averagesFor(targets,leader=false,overview=false) {
+      const key = [targets.map(t=>t.name).sort().join('/'),bikeInput.value,purchaseLevel,overview,
         megaFilter.checked,outlandFilter.checked,leader?'leader':orderPicker.value==='base'?'base':
           orderPicker.value==='xp' && targets.length>1?'xp':'pace',
         dayType,shield.checked,prey.signature(),bestiaryBonus.active.signature,gymBonus.signature].join('|');
       if (!overviewCache.has(key)) {
         if (overviewCache.size>=60) overviewCache.delete(overviewCache.keys().next().value);
-        overviewCache.set(key,new Map());
+        overviewCache.set(key,{means:new Map(),bases:new Map()});
       }
       return overviewCache.get(key);
     }
@@ -2329,15 +2311,18 @@
     // Fichas pessoais, ofertas e suas médias continuam entrando no ranking.
     function averageQueue(targets,averages,limit,leader=false) {
       const base=!leader && orderPicker.value==='base';
-      const xp=!leader && orderPicker.value==='xp';
-      const types=targets[0].types.map(t=>typeNames[t]);
-      const factors=base && Object.fromEntries(Object.keys(typeNames).map(t=>[t,effectiveness(t,types)]));
+      const xp=!leader && orderPicker.value==='xp' && targets.length>1;
+      const profile=base ? baseProfile(targets) : null;
+      const scores=base ? averages.bases : averages.means;
       const weights=targets.map(t=>xp ? huntReward(t.huntLevel) : 1);
       const speed=Number(bikeInput.value);
       const queue=[],best=[];
+      // O corte deve preservar todos que possam empatar nos pontos exibidos.
+      const rounded=!base && !xp;
       const cutoff=()=>best.length===limit ? best[limit-1] : -Infinity;
-      function count(mon,result,b) {
-        const score=base ? b : xp ? result.xpBase/3600 : result.pace;
+      const canRank=bound=>bound+(rounded ? 1/pointsPerPace : 1e-8)>=cutoff();
+      function count(result) {
+        const score=xp ? result.xpBase/3600 : result.pace;
         if (score>cutoff()) {
           best.push(score);
           best.sort((a,b)=>b-a);
@@ -2346,36 +2331,44 @@
       }
       for (const mon of attackers) {
         if (!eligibleAttacker(mon)) continue;
-        const b=base ? basePoints(mon,targets,factors) : 0;
-        if (averages.has(mon)) {count(mon,averages.get(mon),b);continue;}
-        const plans=base ? null : targets.map(t=>prepareMatch(mon,t,null,speed));
-        const bound=base ? b : plans.reduce((sum,m,i)=>sum+weights[i]*HuntModel.upperPace(...m.args),0)/targets.length;
-        if (bound+1e-8>=cutoff()) queue.push({mon,plans,bound,b});
+        if (scores.has(mon)) {count(scores.get(mon));continue;}
+        const plans=targets.map(t=>prepareMatch(mon,t,profile,speed));
+        const bound=plans.reduce((sum,m,i)=>sum+weights[i]*HuntModel.upperPace(...m.args),0)/targets.length;
+        if (canRank(bound)) queue.push({mon,plans,bound});
       }
       queue.sort((a,b)=>b.bound-a.bound);
       let cursor=0;
       function next() {
         const item=queue[cursor++];
-        if (!item || item.bound+1e-8<cutoff()) return null;
-        item.plans??=targets.map(t=>prepareMatch(item.mon,t,null,speed));
+        if (!item || !canRank(item.bound)) return null;
         return item;
       }
       function save(item,results) {
         const result=combineMatches(item.plans,results);
-        averages.set(item.mon,result);
-        count(item.mon,result,item.b);
+        scores.set(item.mon,result);
+        count(result);
+        if (base) averages.minPace=cutoff();
       }
       return {next,save};
     }
-    function rank(targets,currentLeaderOnly=false) {
+    function rank(targets,currentLeaderOnly=false,overview=false) {
       if (!currentLeaderOnly) selected = targets[0].types.map(t => typeNames[t]);
-      const averages = averagesFor(targets,currentLeaderOnly);
+      const averages = averagesFor(targets,currentLeaderOnly,overview);
       if (!averages.ready) {
-        const queue=averageQueue(targets,averages,currentLeaderOnly?1:20,currentLeaderOnly);
+        const queue=averageQueue(targets,averages,currentLeaderOnly?1:overview?3:20,currentLeaderOnly);
         for(let item;(item=queue.next());) queue.save(item,item.plans.map(m=>HuntModel.simulate(...m.args)));
         averages.ready=true;
       }
-      const byBase = !currentLeaderOnly && orderPicker.value === 'base';
+      const order=currentLeaderOnly ? 'average' : orderPicker.value;
+      const byBase=order==='base';
+      const baseFor=mon=>basePoints(mon,targets,averages.bases);
+      // Desempatar antes de cortar o Top 20, o Top 3 ou o líder por nível.
+      function compareAgainst(a,b) {
+        const delta=dexView.metric(b,order)-dexView.metric(a,order);
+        if (delta) return delta;
+        const tie=byBase ? b.result.score-a.result.score : baseFor(b.mon)-baseFor(a.mon);
+        return tie || a.mon.name.localeCompare(b.mon.name,'pt-BR');
+      }
       const own = new Map();
       const offers=marketBook.grouped();
       for (const p of activeProfiles()) {
@@ -2390,25 +2383,30 @@
       for (const mon of attackers) {
         const mine = own.get(mon.name);
         if (!mine && !eligibleAttacker(mon)) continue;
-        const base = currentLeaderOnly ? 0 : basePoints(mon,targets);
-        if (mine) for (const profile of mine) rows.push(personalRow(mon,base,profile));
         const options=offers.get(mon.name)||[];
         const draft=marketForBattle(mon.name);
         if (draft) options.push(draft);
+        // Evita simular a ficha média quando a referência já perdeu no corte.
+        // Empates, anúncios e exemplares próprios continuam na comparação.
+        const ranked=byBase ? averages.bases.get(mon)?.pace>=(averages.minPace ?? -Infinity) : averages.means.has(mon);
+        if (!ranked && !mine && !options.length) continue;
+        const base=byBase ? baseFor(mon) : 0;
+        if (mine) for (const profile of mine) rows.push(personalRow(mon,base,profile));
         for (const market of options) {
           const result=estimate(mon,targets,market);
           rows.push({mon,base,market,result,ranking:byBase ? base : result.score});
         }
-        let result = averages.get(mon);
+        let result = averages.means.get(mon);
         if (!result) {
-          if (!options.length && eligibleAttacker(mon)) continue;
+          if (!ranked && !options.length && eligibleAttacker(mon)) continue;
           result = estimate(mon,targets);
-          averages.set(mon,result);
+          averages.means.set(mon,result);
         }
         if (result.score || options.length || byBase) rows.push({mon,base,result,compared:!!options.length,ranking:byBase ? base : result.score});
       }
       if (currentLeaderOnly) {
-        rows.sort((a,b)=>b.result.score-a.result.score || a.mon.name.localeCompare(b.mon.name,'pt-BR'));
+        rows.sort(compareAgainst);
+        if (rows.length) rows[0].base=baseFor(rows[0].mon);
         return rows.slice(0,1);
       }
       // As comparações pessoais de espécies excluídas também usam a mesma escala.
@@ -2416,15 +2414,19 @@
       for (const [name,profiles] of own) {
         const chosen = speciesByName.get(name);
         if (!manualOnly.has(chosen)) continue;
-        const base = basePoints(chosen,targets);
+        const base = byBase ? baseFor(chosen) : 0;
         for (const profile of profiles) extra.push({...personalRow(chosen,base,profile),outside:true});
       }
-      const visible=rows.filter(dexView.include).sort(dexView.compare);
-      const top = visible.slice(0,20);
-      for (const row of visible.slice(20)) {
+      const visible=rows.filter(dexView.include).sort(compareAgainst);
+      const limit=overview?3:20;
+      const top = visible.slice(0,limit);
+      for (const row of visible.slice(limit)) {
         if (row.personal || row.market || row.compared) top.push({...row,outside:true});
       }
-      return top.concat(extra.filter(dexView.include)).sort(dexView.compare);
+      const ranked=top.concat(extra.filter(dexView.include)).sort(compareAgainst);
+      // Para os demais critérios só precisamos da referência das linhas exibidas.
+      if (!byBase && !overview) for (const row of ranked) row.base=baseFor(row.mon);
+      return ranked;
     }
 
     function huntLabel(mon) {
@@ -2432,104 +2434,6 @@
       if (mon.capture === 'arena_mistica') return 'Arena Mística';
       if (mon.capture === 'boss') return 'Boss';
       return (isOutlandPokemon(mon) ? 'Outland · ' : '') + 'Nv ' + fmt(mon.huntLevel);
-    }
-    // Cada espécie vale o mesmo. Para cada alvo, o maior valor permitido vale 1.
-    function bestTeam(targets, candidates, season='', useGym=false) {
-      const count = targets.length;
-      const best = new Float64Array(count);
-      const matchups = targets.map(target => {
-        const types = target.types.map(t => typeNames[t]);
-        const factors = Object.fromEntries(Object.keys(typeNames).map(t => [t,effectiveness(t,types)]));
-        return {species:[target], factors,types};
-      });
-      const rows = candidates.map(mon => {
-        const gym=useGym ? gymBonus.factor(mon) : 1;
-        const scores = new Float64Array(count);
-        for (let i = 0; i < count; i++) {
-          const {species, factors, types} = matchups[i];
-          scores[i] = basePoints(mon, species, factors)*seasonalFactor(mon,types,season)*gym;
-          best[i] = Math.max(best[i], scores[i]);
-        }
-        return {mon, scores, sum:0};
-      });
-      for (const row of rows) {
-        for (let i = 0; i < count; i++) {
-          if (best[i]) row.scores[i] /= best[i];
-          row.sum += row.scores[i];
-        }
-      }
-      rows.sort((a,b) => b.sum - a.sum || a.mon.huntLevel - b.mon.huntLevel);
-      // Um atacante igual ou inferior a outro em todos os alvos nunca melhora o trio.
-      const pool = [];
-      for (const row of rows) {
-        if (row.sum && !pool.some(other => row.scores.every((v,i) => v <= other.scores[i]))) pool.push(row);
-      }
-      if (!pool.length) return null;
-      let members = [pool[0]], total = pool[0].sum;
-      const pair = new Float64Array(count);
-      for (let a = 0; a < pool.length; a++) {
-        for (let b = a + 1; b < pool.length; b++) {
-          let combined = 0;
-          for (let i = 0; i < count; i++) {
-            pair[i] = Math.max(pool[a].scores[i], pool[b].scores[i]);
-            combined += pair[i];
-          }
-          if (combined > total) {
-            total = combined;
-            members = [pool[a], pool[b]];
-          }
-          for (let c = b + 1; c < pool.length; c++) {
-            const third = pool[c].scores;
-            let sum = 0;
-            for (let i = 0; i < count; i++) sum += Math.max(pair[i],third[i]);
-            if (sum > total) {
-              total = sum;
-              members = [pool[a], pool[b], pool[c]];
-            }
-          }
-        }
-      }
-      const team = members.map(row => ({...row, targets:[]}));
-      const uncovered = [];
-      targets.forEach((target,i) => {
-        const winner = team.reduce((a,b) => a.scores[i] >= b.scores[i] ? a : b);
-        if (winner.scores[i]) winner.targets.push(target);
-        else uncovered.push(target);
-      });
-      return {team:team.sort((a,b) => b.targets.length - a.targets.length), individual:pool[0], total, uncovered};
-    }
-
-    let lastTrio;
-    function trioMarkup(groups) {
-      const useGym=orderPicker.value!=='base' && !!gymBonus.signature;
-      const season=orderPicker.value==='base'?'':dayType;
-      const key = [filterType,megaFilter.checked,outlandFilter.checked,trioLimit.value,season,useGym,shield.checked,purchaseLevel,bikeInput.value,dayType,prey.signature(),bestiaryBonus.active.signature,gymBonus.signature,xpPercent].join('|');
-      if (lastTrio?.key === key) return lastTrio.html;
-      const targets = groups.flatMap(([,species]) => species);
-      const limit = Number(trioLimit.value) || Infinity;
-      const candidates = attackers.filter(mon => eligibleAttacker(mon)
-        && (limit === Infinity || (mon.huntLevel > 0 && mon.huntLevel <= limit)));
-      const result = bestTeam(targets,candidates,season,useGym);
-      if (!result) return '<div class="empty trio">Nenhum atacante com pontos para esses filtros. Aumente o limite da hunt.</div>';
-      const {team, individual, total, uncovered} = result;
-      const percent = n => (100 * n / targets.length).toLocaleString('pt-BR',{maximumFractionDigits:2}) + '%';
-      const cards = team.map(({mon,targets}) => {
-        const names = targets.map(t=>esc(t.name)).join(' · ');
-        return '<details><summary>' + esc(mon.name) + '<small>' + mon.types.map(t=>typeNames[t]).join(' / ') +
-          ' · Hunt ' + huntLabel(mon) + '</small><b>Melhor do grupo em ' + targets.length +
-          (targets.length === 1 ? ' alvo' : ' alvos') + '</b>'+(targets.length?hourlyMarkup(estimate(mon,targets),true):'')+'</summary><p>' + names + '</p></details>';
-      }).join('');
-      const html = '<section class="group trio"><div class="group-title"><span>' +
-        (team.length === 3 ? 'Trio' : 'Grupo') + ' para ' + filterType + ' · ' + targets.length +
-        ' espécies</span><span>'+(season?'Trio com bônus de '+typeNames[season]:'Pontos base · sem bônus diário')+(useGym?' · Ginásios':'')+'</span></div><div class="trio-list">' + cards +
-        '</div>'+rateNote(targets)+'<p class="legend">Pontuação relativa do grupo <strong>' + percent(total) +
-        '</strong> · Melhor individual <strong>' + esc(individual.mon.name) + ' (' + percent(individual.sum) +
-        ')</strong></p><p class="legend">Abra cada atacante para ver os alvos. Cada espécie tem o mesmo peso. ' +
-        '100% equivale a usar o melhor atacante dos filtros em cada hunt. A porcentagem mede pontos, não tempo de farm.</p>' +
-        (uncovered.length ? '<p class="legend">Sem cobertura para ' + uncovered.map(t=>esc(t.name)).join(', ') + '.</p>' : '') +
-        '</section>';
-      lastTrio = {key,html};
-      return html;
     }
     let renderId=0;
     // A visão geral pode envolver mais de 100 mil duelos. Os workers executam
@@ -2553,9 +2457,9 @@
       } catch {stop();}
       return {workers,stop};
     }
-    async function fillAverages(pool,targets,averages,id,leader=false) {
+    async function fillAverages(pool,targets,averages,id,leader=false,overview=false) {
       if (averages.ready) return;
-      const queue=averageQueue(targets,averages,leader?1:20,leader);
+      const queue=averageQueue(targets,averages,leader?1:overview?3:20,leader);
       async function consume(worker) {
         const batchSize=Math.max(1,Math.floor((leader?2:6)/targets.length));
         while(id===renderId) {
@@ -2577,7 +2481,7 @@
       }
       if (pool.workers.length) {
         try {await Promise.all(pool.workers.map(consume));averages.ready=id===renderId;return;}
-        catch {pool.stop();return fillAverages(pool,targets,averages,id,leader);}
+        catch {pool.stop();return fillAverages(pool,targets,averages,id,leader,overview);}
       }
       let start=performance.now();
       for (let item;(item=queue.next());) {
@@ -2592,7 +2496,7 @@
     }
     async function showOverview(groups, out) {
       const id=renderId;
-      out.innerHTML=trioMarkup(groups)+'<h3 class="overview-heading">Top 3 por combinação · ' +
+      out.innerHTML='<h3 class="overview-heading">Top 3 por combinação · ' +
         orderPicker.selectedOptions[0].text + '</h3>' + groups.map(([name]) =>
         '<section class="group" data-summary><strong>'+name+'</strong><p class="legend">Calculando…</p>' +
         '<button class="compare-button" type="button" data-combo="'+name+'">Ver Top 20 · '+name+'</button></section>').join('');
@@ -2607,10 +2511,11 @@
       if(id!==renderId) return;
       const pool=overviewWorkers();
       try {
-        for (const [i,[name, targets]] of groups.entries()) {
-          await fillAverages(pool,targets,averagesFor(targets),id);
+        // As combinações menores ficam prontas antes das que têm dezenas de alvos.
+        for (const [i,[name, targets]] of [...groups.entries()].sort((a,b)=>a[1][1].length-b[1][1].length)) {
+          await fillAverages(pool,targets,averagesFor(targets,false,true),id,false,true);
           if(id!==renderId) return;
-          showLeaders(i,name,targets,rank(targets));
+          showLeaders(i,name,targets,rank(targets,false,true));
         }
       } finally {pool.stop();}
       function showLeaders(i,name,targets,rows) {
@@ -2671,14 +2576,13 @@
         ? 'Escolha o nível para ver o melhor atacante contra cada alvo. Abra uma linha para comparar o Top 20.'
         : pveMode
         ? 'Escolha o tipo do atacante e compare as espécies. Use Editar para testar os atributos de um anúncio do mercado.'
-        : 'Busque um Pokémon para ver quem o derrota ou onde ele rende mais. Escolha um tipo para montar um trio.';
+        : 'Busque um Pokémon para ver quem o derrota ou onde ele rende mais. Escolha um tipo para ver os melhores atacantes por combinação.';
       document.querySelector('#choose-title').textContent = levelMode ? 'Escolha a hunt' : pveMode ? 'Tipo do atacante' : 'Tipo do alvo';
       document.querySelector('#result-title').textContent = pveMode ? 'Ranking PvE' : 'Melhores respostas';
       document.querySelector('#pveTools').hidden = !pveMode;
       document.querySelector('#levelTools').hidden = !levelMode;
       document.querySelector('#levelBack').hidden = true;
       picker.hidden = levelMode;
-      document.querySelector('#trioFilter').hidden = pveMode || levelMode;
       comboPicker.parentElement.hidden = targetPicker.parentElement.hidden = pveMode || levelMode;
       orderPicker.parentElement.hidden = pveMode;
       orderPicker.labels[0].textContent=levelMode?'Ordenar recomendações por':'Ordenar por';
@@ -2894,7 +2798,7 @@
     let pveCacheKey = '';
     const pveCache = new Map();
     function pveCandidates(targets) {
-      const reference = {pure:true, level:purchaseLevel ?? (targets.length===1 && targets[0].name ? targets[0].huntLevel : Number(pveLevel.value))};
+      const reference = baseProfile(targets);
       const key = [pveReference.value,pveTarget.value,reference.level,dayType,shield.checked,bikeInput.value,prey.signature(),bestiaryBonus.active.signature,gymBonus.signature].join('|');
       if (key !== pveCacheKey) {
         pveCache.clear();
@@ -2937,7 +2841,7 @@
       }
       const byBase = pveOrder.value === 'base';
       rows.sort((a,b) => (byBase ? b.basePoints - a.basePoints : 0) ||
-        b.result.score - a.result.score || a.mon.name.localeCompare(b.mon.name,'pt-BR'));
+        b.result.score - a.result.score || b.basePoints - a.basePoints || a.mon.name.localeCompare(b.mon.name,'pt-BR'));
       return rows;
     }
 
@@ -3055,7 +2959,6 @@
       comboPicker.innerHTML = '<option value="">Todas as combinações</option>' + names.map(name =>
         '<option>' + name + '</option>').join('');
       comboPicker.value = combo;
-      document.querySelector('#trioFilter').hidden = Boolean(combo) || dexView.withMode;
       const species = groups.get(combo) || (dexView.withMode ? allSpecies.filter(m=>dexView.selectable(m) && (!filterType || m.types.some(t=>typeNames[t]===filterType))) : []);
       targetPicker.disabled = !species.length;
       targetPicker.innerHTML = '<option value="">'+(dexView.withMode?'Escolha o atacante':combo?'Toda a combinação':'Escolha uma combinação')+'</option>' + species.map(mon =>
@@ -3068,7 +2971,7 @@
       document.querySelector('#selected').textContent = target ? target.name + ' · ' + combo : combo || filterType;
       if (dexView.withMode) return dexView.show(target,out,sub);
       if (!combo) {
-        sub.textContent = filterType ? 'Visão geral de ' + filterType + (dayType && orderPicker.value!=='base' ? ' · Dia de '+typeNames[dayType] : ' · sem bônus diário') : 'Escolha um Pokémon ou um tipo para analisar.';
+        sub.textContent = filterType ? 'Visão geral de ' + filterType + (dayType ? ' · Dia de '+typeNames[dayType] : ' · sem bônus diário') : 'Escolha um Pokémon ou um tipo para analisar.';
         if (names.length) showOverview(names.map(name => [name,groups.get(name)]), out);
         else out.innerHTML = analyst.welcome();
         return;
@@ -3096,7 +2999,7 @@
         sub.textContent += ' · HP médio ' + fmtInteger(stats.hp);
         sub.textContent += ' · DEF ' + fmtInteger(stats.defense.F) + ' · SP.DEF ' + fmtInteger(stats.defense.E);
       }
-      if (dayType) sub.textContent += ' · Dia ' + typeNames[dayType] + ' nos pontos atuais';
+      if (dayType) sub.textContent += ' · Dia de ' + typeNames[dayType] + ' nos pontos base e atuais';
       if (bestiaryBonus.active.label(targets[0])) sub.textContent+=' · '+bestiaryBonus.active.label(targets[0]);
       if (!rows.length) {
         out.innerHTML='<div class="empty">Nenhum atacante para estas origens. Confira os Pokémon selecionados, os anúncios ativos ou marque Média.</div>';
@@ -3136,8 +3039,13 @@
           stat.details + '</td></tr>' + editor;
       }).join('');
       const matchup = group('Fraquezas','multiplicador da hunt',weak) + group('Resistências','',resist) + group('Imunidades','',immune);
+      const tied=orderPicker.value==='average' && rows.length>1 && Math.round(rows[0].result.score)===Math.round(rows[1].result.score);
+      const tieNote=!tied ? '' : rows[0].base===rows[1].base
+        ? 'Há empate no topo em pontos atuais e base. A ordem entre os empatados é alfabética.'
+        : 'Empate em pontos atuais no topo. Os pontos base definem a ordem.';
       out.innerHTML = (levelMode ? '<details class="level-matchup"><summary>Ver fraquezas, resistências e imunidades</summary>'+matchup+'</details>' : matchup) +
         '<section class="group"><strong>Top 20 · ' + orderPicker.selectedOptions[0].text + '</strong>' +
+        (tieNote?'<p class="legend">'+tieNote+'</p>':'')+
         rateNote(targets)+'<p class="legend">'+
         'Anúncios acima do treinador + 5 usam esse limite. Seus Pokémon mantêm o nível cadastrado. ' +
         scenarioInfo() + '. Veja os tempos e o efeito da bike em “Ver conta”.</p>' +
@@ -3147,10 +3055,10 @@
         '<p>Com o treinador informado, as médias usam o nível do treinador + 5. Sem esse dado, usam o nível de cada alvo. Ponderamos IV, Q e P pelas probabilidades de captura. A redução de nível do anúncio é uma simulação. No jogo, confira o nível mínimo de captura antes de reduzir.</p>' +
         '<p>O intervalo é 0,90 s − 0,01 s por IV de SPD. A média usa IV 16,5. A recarga também depende do SPD base. Cada ataque usa o golpe disponível de maior dano. Se todos recarregam, entra a Investida física a cada 2 s − 0,01 s por IV de SPD.</p>' +
         '<p>O tipo do ataque segue os golpes liberados, incluindo TM ou Z-Move. A Investida usa ATK e o primeiro tipo do Pokémon, passando ao segundo em caso de imunidade. Ela entra nos pontos sem mudar o estilo exibido. O valor de SPD serve para comparar a ficha. O intervalo depende do IV de SPD.</p>' +
-        '<p>Os pontos base usam os atributos puros sem bônus diário ou do Bestiário. Nos pontos atuais, somamos os bônus dos tipos do alvo. Com +0,70% e +0,05%, o dano é multiplicado por 1,0075. O XP por abate permanece igual.</p>' +
+        '<p>Os pontos base simulam a espécie com atributos puros e intervalo de 900 ms, no mesmo nível de referência do Ranking PvE. A bicicleta, a tipagem do dia e os bônus de combate da conta entram nos pontos base e atuais. Os abates/h e o XP/h usam a ficha de cada linha.</p>' +
         '<p>O PokeAnalyst simula 1.024 selvagens com Q 1, P1 e IV 16 nas defesas. Cada IV de HP de 1 a 32 aparece 32 vezes em ordem variada. A sequência é a mesma com e sem Prey para comparar o efeito do bônus. O HP de combate vale 5 × o maior entre 24 e o stat de HP × 12 arredondado.</p>' +
         '<p>O dano médio usa 92,5% do máximo. A simulação estima os bandos e acompanha o HP de cada selvagem atingido em área. A TM AoE cobre 11×11 e o Ao2 alcança até um vizinho fora da Outland. A TM do inicial ou o Z-Move entra na rotação com recarga própria e atinge 3×3 em volta do alvo. O ganho depende de quantos golpes e deslocamentos são poupados. A simulação presume poção automática.</p>' +
-        '<p>Pontos atuais · ' + paceHelp + ' A tabela local usa medições de jogadores, tempos do mapa ou medianas quando faltam dados.</p></details>' +
+        '<p>Pontos base e atuais · ' + paceHelp + ' A tabela local usa medições de jogadores, tempos do mapa ou medianas quando faltam dados.</p></details>' +
         '<div class="recommendation-table-wrap"><table class="recommendation-table"><thead><tr><th>Pokémon · Nível</th><th>Tipos</th><th>Hunt encontrado</th><th>Tipo do ataque</th><th>Peso do stat</th><th>Stat atual</th><th>Pontos base</th><th>Pontos atuais</th><th>Abates/h</th><th>XP/h</th><th>Editar</th></tr></thead><tbody>' +
         entries + '</tbody></table></div></section>';
       dexView.sortHeaders(out,6);
@@ -3224,7 +3132,7 @@
       overviewCache.clear();
       comparisonProfiles = {};
       comboPicker.value = '';
-      if (!levelMode) {trioLimit.value = '';dexView.reset();}
+      if (!levelMode) dexView.reset();
       orderPicker.value = 'average';
       megaFilter.checked = outlandFilter.checked = false;
       render();

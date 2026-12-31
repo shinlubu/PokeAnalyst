@@ -81,12 +81,12 @@ function createDexView() {
     if(!inDex() || $('dexSources').hidden) return true;
     return row.personal?own.checked:row.market?market.checked:mean.checked;
   }
-  function metric(row) {
-    switch(orderPicker.value) {
+  function metric(row,order=orderPicker.value) {
+    switch(order) {
       case 'base':return row.base;
       case 'kills':return row.result.pace*3600;
       case 'xp':return row.result.xpBase*(1+xpPercent/100);
-      default:return row.result.score;
+      default:return row.target ? row.result.score : Math.round(row.result.score);
     }
   }
   const compare=(a,b)=>metric(b)-metric(a) || b.result.score-a.result.score ||
@@ -146,11 +146,11 @@ function createDexView() {
     if(!targets.length) return empty('Nenhuma hunt disponível para os filtros escolhidos.');
     const id=renderId, rows=[];
     empty('Calculando '+fmtInteger(targets.length)+' hunts…');
-    const jobs=[];
+    const jobs=[],reference=baseProfile(targets);
     for(const target of targets) {
-      const names=target.types.map(t=>typeNames[t]);
-      const factors=Object.fromEntries(Object.keys(typeNames).map(t=>[t,effectiveness(t,names)]));
-      const base=basePoints(mon,[target],factors);
+      // A espécie tem uma única referência por hunt, mesmo com várias ofertas.
+      const base={mon,target,profile:reference};
+      jobs.push(base);
       for(const profile of profiles) {
         jobs.push({mon,target,base,variant:profile,profile:profile.personal || profile.market});
       }
@@ -160,7 +160,7 @@ function createDexView() {
     });
     if(id!==renderId) return;
     for(const {target,base,variant,result} of jobs) {
-      if(result.valid) rows.push({...variant,mon,target,base,result});
+      if(variant && result.valid) rows.push({...variant,mon,target,base:base.result.score,result});
     }
     if(!rows.length) return empty('Sem dano ou fora do alcance da simulação para estes filtros.');
     const pageSize=40;
@@ -215,7 +215,7 @@ function createDexView() {
       out.innerHTML='<section class="group"><div class="group-title"><span>'+esc(mon.name)+' · '+orderPicker.selectedOptions[0].text+
         '</span><span>'+(grouped?fmtInteger(huntCount)+(huntCount===1?' hunt':' hunts')+' · ':'')+fmtInteger(rows.length)+' resultados</span></div><p class="rates-note">'+
         (grouped?'Hunts ordenadas pelo melhor resultado de cada alvo. ':'')+
-        (mean.checked && !manualOnly.has(mon)?'Média · '+(purchaseLevel?'Treinador + 5 · Nv '+fmtInteger(purchaseLevel):'nível de cada hunt')+' · ':'')+
+        (mean.checked && !manualOnly.has(mon)?'Base e média':'Base')+' · '+(purchaseLevel?'Treinador + 5 · Nv '+fmtInteger(purchaseLevel):'nível de cada hunt')+' · '+
         '<span class="xp-note">'+xpLabel()+'</span> · Abates/h e XP/h estimados.'+
         (skipped?' '+fmtInteger(skipped)+' confrontos sem dano ou fora do alcance da simulação.':'')+'</p>'+
         '<div class="recommendation-table-wrap"><table class="recommendation-table dex-hunts'+(grouped?' grouped':'')+'"><thead><tr>'+
@@ -234,5 +234,5 @@ function createDexView() {
     sortedView=()=>{paginate();draw(0);};
     sortedView();
   }
-  return {sync,reset,include,selectable,compare,reorder,sortHeaders,show,get withMode(){return withMode();}};
+  return {sync,reset,include,selectable,metric,reorder,sortHeaders,show,get withMode(){return withMode();}};
 }

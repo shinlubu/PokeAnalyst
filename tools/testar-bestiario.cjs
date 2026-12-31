@@ -29,7 +29,11 @@ const url=require('node:url').pathToFileURL(require('node:path').join(__dirname,
     const after=await sample();
     assert.equal(after.factor,1.0075);
     assert.ok(Math.abs(after.hit/before.hit-1.0075)<1e-10);
-    assert.equal(after.base,before.base);
+    assert.ok(after.base>before.base);
+    assert.equal(after.base,await page.evaluate(()=>{
+      const target=speciesByName.get('Charizard');
+      return estimate(speciesByName.get('Blastoise'),[target],{pure:true,level:target.huntLevel}).score;
+    }));
     await page.fill(type('FIRE'),'9,999');
     assert.equal((await sample()).factor,1.0075);
     await page.click('[data-bonus-mode="species"]');
