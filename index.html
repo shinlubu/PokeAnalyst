@@ -424,14 +424,14 @@
       .recommendation-table td[data-label]::before{content:attr(data-label);display:block;font-size:.71rem;color:var(--muted);margin-bottom:4px}
       .mine td:first-child{padding-left:9px}
     }
-    #dexModes,.dex-pages,.dex-sources{display:flex;flex-wrap:wrap;align-items:center;gap:7px}
+    #dexModes,.dex-pages,#statsPages,.dex-sources{display:flex;flex-wrap:wrap;align-items:center;gap:7px}
     #dexModes{margin-top:10px}
     #dexModes button{flex:1;white-space:nowrap}
     #dexModes button[aria-pressed=true]{background:var(--accent);color:var(--bg)}
     .dex-sources{margin-top:12px;font-size:.8rem;gap:6px 12px}
     .dex-sources label{display:flex;align-items:center;gap:4px}
-    .dex-pages{justify-content:space-between;font-size:.8rem;color:var(--muted);margin-top:10px}
-    .dex-pages button:disabled{opacity:.4;cursor:default}
+    .dex-pages,#statsPages{justify-content:space-between;font-size:.8rem;color:var(--muted);margin-top:10px}
+    .dex-pages button:disabled,#statsPages button:disabled{opacity:.4;cursor:default}
     .dex-hunts td:first-child{font-weight:700}
     .dex-hunts td.points{color:var(--accent);font-weight:700}
     .dex-hunts .hunt-heading th{grid-column:1/-1;text-align:left;background:#101925;color:var(--text);padding:10px 12px;border-top:5px solid var(--panel)}
@@ -451,7 +451,8 @@
   </style>
   <link rel="stylesheet" href="farm.css?v=3">
   <link rel="stylesheet" href="tipos.css?v=3">
-  <link rel="stylesheet" href="pokeanalyst.css?v=4">
+  <link rel="stylesheet" href="pokeanalyst.css?v=5">
+  <link rel="stylesheet" href="atributos.css?v=1">
 </head>
 <body>
   <noscript>Ative o JavaScript para simular as hunts do PokeAnalyst no seu navegador.</noscript>
@@ -463,6 +464,7 @@
     <div class="nav-caption">Análises</div>
     <nav class="app-tabs" aria-label="Seções da calculadora">
       <button type="button" id="bestiaryTab" data-icon="scan" aria-pressed="true"><span>Análise Pokémon</span><small>Análise</small></button>
+      <button type="button" id="statsTab" data-icon="sliders" aria-pressed="false" aria-controls="statsPanel"><span>Atributos base</span><small>Stats</small></button>
       <button type="button" id="levelTab" data-icon="layers" aria-pressed="false" aria-controls="levelTools results"><span>Hunts por nível</span><small>Hunts</small></button>
       <button type="button" id="matchTab" data-icon="swords" aria-pressed="false" aria-controls="matchPanel"><span>Confronto de tipos</span><small>Tipos</small></button>
       <button type="button" id="pveTab" data-icon="chart" aria-pressed="false"><span>Ranking PvE</span><small>PvE</small></button>
@@ -712,6 +714,60 @@
         </div>
       </div>
     </section>
+    <section id="statsPanel" hidden aria-label="Atributos base dos Pokémon">
+      <form id="statsFilters" class="card" role="search" aria-label="Filtros de atributos base">
+        <div class="stats-heading">
+          <h2 id="statsMinimum">Atributos mínimos</h2>
+          <button type="button" id="statsReset" class="compare-button">Limpar filtros</button>
+        </div>
+        <div id="statsMinima" role="group" aria-labelledby="statsMinimum"></div>
+        <div class="stats-refine">
+          <div class="field"><label for="statsSearch">Buscar Pokémon</label>
+            <input type="search" id="statsSearch" placeholder="Nome ou nº da Pokédex" autocomplete="off">
+          </div>
+          <div class="field"><label for="statsType">Tipo</label>
+            <select id="statsType"><option value="">Todos os tipos</option></select>
+          </div>
+          <div class="field"><label for="statsRange">Alcance PvP</label>
+            <select id="statsRange"><option value="">Todos</option><option value="1">1 casa</option>
+              <option value="2">2 casas</option><option value="3">3 casas</option><option value="4">4 casas</option></select>
+          </div>
+          <div class="field"><label for="statsStage">Evolução</label>
+            <select id="statsStage">
+              <option value="">Todos os estágios</option>
+              <option value="final">Só evoluções finais</option>
+              <option value="early">Ainda evoluem</option>
+            </select>
+          </div>
+        </div>
+        <div id="statsTiers" role="group" aria-label="Categorias incluídas">
+          <label><input type="checkbox" value="normal" checked> Normais</label>
+          <label><input type="checkbox" value="legend" checked> Lendários</label>
+          <label><input type="checkbox" value="myth" checked> Míticos</label>
+          <label><input type="checkbox" value="mega" aria-describedby="statsStageHint" checked> Megas</label>
+          <button type="button" id="statsToggle" class="guide-link">Desmarcar todos</button>
+          <span id="statsStageHint" class="hint"></span>
+        </div>
+      </form>
+      <section class="card stats-results" aria-label="Resultados da Pokédex">
+        <div class="stats-heading" id="statsSummary">
+          <h2 id="statsCount" role="status"></h2>
+          <div class="stats-order field">
+            <label for="statsSort">Ordenar por</label><select id="statsSort"></select>
+            <button type="button" class="compare-button" id="statsDirection"></button>
+          </div>
+        </div>
+        <table id="statsTable" aria-label="Pokémon e atributos base">
+          <thead><tr></tr></thead><tbody></tbody>
+        </table>
+        <p id="statsEmpty" class="empty" hidden></p>
+        <div id="statsPages" hidden>
+          <button type="button" class="compare-button" id="statsPrev">← Anterior</button>
+          <span id="statsPage"></span>
+          <button type="button" class="compare-button" id="statsNext">Próxima →</button>
+        </div>
+      </section>
+    </section>
     <section id="farmPanel" class="card" hidden aria-labelledby="farmTitle">
       <div class="farm-head">
         <div>
@@ -843,6 +899,14 @@
         <p>Digite o <b>nível exato da hunt</b> ou escolha um nível na lista. As setas percorrem os níveis disponíveis. Para ver só os alvos de Água do Nv 1.000, escolha 1.000 e digite “Água” no filtro.</p>
         <p>Cada linha mostra o atacante com mais pontos atuais para aquele alvo. Ordenar por número da Pokédex, abates/h ou XP/h muda a ordem dos alvos.</p>
         <p>Abra uma linha para comparar o <b>Top 20</b>. Use <b>Ver todos</b> para voltar à lista do nível. Você pode consultar níveis futuros para planejar uma compra.</p>
+      </details>
+      <details id="guide-statsTab" data-keywords="analisador stats base mínimos atributos BST tier lendário mítico mega evolução final alcance pvp">
+        <summary data-icon="sliders">Atributos base</summary>
+        <p>Preencha os mínimos que quiser. Com HP 90, DEF 100 e SP.DEF 110, a lista mostra quem atinge ou supera <b>os três valores ao mesmo tempo</b>. Deixe os demais campos vazios. Os atributos vêm da Pokédex, sem nível, IVs, refino ou bônus da conta.</p>
+        <p>Combine categorias ou use <b>Desmarcar todos</b> e escolha apenas uma. A lista exclui a Outland. As formas Mega e Primais ficam em <b>Megas</b>, inclusive as de lendários ou míticos.</p>
+        <p>Ao desmarcar <b>Megas</b>, a linhagem inteira sai da lista, incluindo pré-evoluções, ramificações e formas finais. Por exemplo, saem Charmander, Charmeleon, Charizard e as duas Megas. As formas regionais têm linhagens próprias.</p>
+        <p><b>Só evoluções finais</b> inclui quem chegou ao fim da evolução comum e quem não evolui. Para ver só as finais sem nenhuma Mega na família, escolha essa opção e desmarque <b>Megas</b>.</p>
+        <p>Filtre por tipo ou pelo alcance exato no PvP. Selecione uma coluna para ordenar a lista inteira e selecione de novo para inverter. O total soma os seis atributos base.</p>
       </details>
       <details id="guide-matchTab">
         <summary data-icon="swords">Confronto de tipos</summary>
@@ -982,9 +1046,14 @@
     };
     const typeNames={NORMAL:'Normal',FIRE:'Fogo',WATER:'Água',ELECTRIC:'Elétrico',GRASS:'Planta',ICE:'Gelo',FIGHTING:'Lutador',POISON:'Veneno',GROUND:'Terrestre',FLYING:'Voador',PSYCHIC:'Psíquico',BUG:'Inseto',ROCK:'Pedra',GHOST:'Fantasma',DRAGON:'Dragão',DARK:'Sombrio',STEEL:'Aço',FAIRY:'Fada'};
 
-    const specialSpecies=new Set('Articuno|Zapdos|Moltres|Mewtwo|Raikou|Entei|Suicune|Lugia|Ho-oh|Regirock|Regice|Registeel|Latias|Latios|Kyogre|Groudon|Rayquaza|Uxie|Mesprit|Azelf|Dialga|Palkia|Heatran|Regigigas|Giratina|Cresselia|Cobalion|Terrakion|Virizion|Tornadus|Thundurus|Reshiram|Zekrom|Landorus|Kyurem|Xerneas|Yveltal|Zygarde|Type: Null|Silvally|Tapu Koko|Tapu Lele|Tapu Bulu|Tapu Fini|Cosmog|Cosmoem|Solgaleo|Lunala|Nihilego|Buzzwole|Pheromosa|Xurkitree|Celesteela|Kartana|Guzzlord|Necrozma|Poipole|Naganadel|Stakataka|Blacephalon|Zacian|Zamazenta|Eternatus|Kubfu|Urshifu|Regieleki|Regidrago|Glastrier|Spectrier|Calyrex|Enamorus|Wo-Chien|Chien-Pao|Ting-Lu|Chi-Yu|Koraidon|Miraidon|Walking Wake|Iron Leaves|Okidogi|Munkidori|Fezandipiti|Ogerpon|Gouging Fire|Raging Bolt|Iron Boulder|Iron Crown|Terapagos|Mew|Celebi|Jirachi|Deoxys|Phione|Manaphy|Darkrai|Shaymin|Arceus|Victini|Keldeo|Meloetta|Genesect|Diancie|Hoopa|Volcanion|Magearna|Marshadow|Zeraora|Meltan|Melmetal|Zarude|Pecharunt'.toLowerCase().split('|'));
+    const mythicals=new Set('Mew|Celebi|Jirachi|Deoxys|Phione|Manaphy|Darkrai|Shaymin|Arceus|Victini|Keldeo|Meloetta|Genesect|Diancie|Hoopa|Volcanion|Magearna|Marshadow|Zeraora|Meltan|Melmetal|Zarude|Pecharunt'.toLowerCase().split('|'));
+    const specialSpecies='Articuno|Zapdos|Moltres|Mewtwo|Raikou|Entei|Suicune|Lugia|Ho-oh|Regirock|Regice|Registeel|Latias|Latios|Kyogre|Groudon|Rayquaza|Uxie|Mesprit|Azelf|Dialga|Palkia|Heatran|Regigigas|Giratina|Cresselia|Cobalion|Terrakion|Virizion|Tornadus|Thundurus|Reshiram|Zekrom|Landorus|Kyurem|Xerneas|Yveltal|Zygarde|Type: Null|Silvally|Tapu Koko|Tapu Lele|Tapu Bulu|Tapu Fini|Cosmog|Cosmoem|Solgaleo|Lunala|Nihilego|Buzzwole|Pheromosa|Xurkitree|Celesteela|Kartana|Guzzlord|Necrozma|Poipole|Naganadel|Stakataka|Blacephalon|Zacian|Zamazenta|Eternatus|Kubfu|Urshifu|Regieleki|Regidrago|Glastrier|Spectrier|Calyrex|Enamorus|Wo-Chien|Chien-Pao|Ting-Lu|Chi-Yu|Koraidon|Miraidon|Walking Wake|Iron Leaves|Okidogi|Munkidori|Fezandipiti|Ogerpon|Gouging Fire|Raging Bolt|Iron Boulder|Iron Crown|Terapagos'.toLowerCase().split('|').concat([...mythicals]);
     function isOutlandPokemon(mon){const dex=window.POKEIDLE_DEX_ORDER?.[mon.name]??0;return dex>=2001&&dex<=2058;}
-    function isLegendaryOrMythical(name){const normalized=name.replace(/^(?:alolan|galarian|hisuian|paldean|mega|primal|origin|therian|incarnate|black|white|ultra|dawn wings|dusk mane|single strike|rapid strike|10%|50%|complete|crowned)\s+/i,'').replace(/\s+(?:attack|defense|speed|resolute|unbound|crowned|dawn wings|dusk mane|black|white|complete|therian|incarnate|origin|ultra|single strike|rapid strike|10%|50%)$/i,'').toLowerCase();return [...specialSpecies].some(base=>normalized===base||normalized.startsWith(base+" "));}
+    function specialSpeciesName(name) {
+      const normalized=name.replace(/^(?:alolan|galarian|hisuian|paldean|mega|primal|origin|therian|incarnate|black|white|ultra|dawn wings|dusk mane|single strike|rapid strike|10%|50%|complete|crowned)\s+/i,'').replace(/\s+(?:attack|defense|speed|resolute|unbound|crowned|dawn wings|dusk mane|black|white|complete|therian|incarnate|origin|ultra|single strike|rapid strike|10%|50%)$/i,'').toLowerCase();
+      return specialSpecies.find(base=>normalized===base || normalized.startsWith(base+' '));
+    }
+    function isLegendaryOrMythical(name){return Boolean(specialSpeciesName(name));}
     const huntMultiplier=base=>({0:0,.25:1/6,.5:1/3,1:1,2:2.5,4:5.5}[base]??base);
     let selected=[],filterType='',targetName='',dayType='';
     let temporaryProfile=null,comparisonProfiles={},comparisonTargetName='';
@@ -2936,6 +3005,7 @@
     function render() {
       renderId++;
       if (seasonDate!==prey.day()) restoreSeason();
+      if (!ownedField('statsPanel').hidden) return;
       if (!ownedField('matchPanel').hidden) {
         prey.sync(null);
         return window.matchups.render();
@@ -3145,6 +3215,7 @@
   </script>
   <script src="transferir-contas.js?v=11"></script>
   <script src="tipos.js?v=3"></script>
-  <script src="farm.js?v=12"></script>
+  <script src="atributos.js?v=1"></script>
+  <script src="farm.js?v=13"></script>
 </body>
 </html>

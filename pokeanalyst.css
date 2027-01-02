@@ -231,7 +231,7 @@ input::placeholder{color:#8596ad}
   .mobile-brand .brand img{margin-right:6px}
   #sidebar{display:contents}
   #sidebar>:not(.app-tabs){display:none}
-  #sidebar .app-tabs{position:fixed;bottom:0;inset-inline:0;z-index:15;max-width:none;background:#101824;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:6px 6px calc(6px + env(safe-area-inset-bottom));border-top:1px solid #314057}
+  #sidebar .app-tabs{position:fixed;bottom:0;inset-inline:0;z-index:15;max-width:none;background:#101824;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;padding:6px 6px calc(6px + env(safe-area-inset-bottom));border-top:1px solid #314057}
   #sidebar .app-tabs button{flex-direction:column;justify-content:center;gap:3px;padding:6px 0}
   #sidebar .app-tabs button span{display:none}
   #sidebar .app-tabs button small{display:block;font-size:.67rem}

@@ -14,10 +14,17 @@ Calculadora independente de PvE para jogadores de PokeIdle. Compare sua equipe c
 | Se você quer… | Abra |
 | --- | --- |
 | Escolher um atacante para uma hunt ou um alvo para seu Pokémon | Análise Pokémon |
+| Filtrar atributos mínimos, categoria, evolução, tipo e alcance PvP | Atributos base |
 | Comparar as hunts de um mesmo nível | Hunts por nível |
 | Conferir vantagens, resistências e imunidades | Confronto de tipos |
 | Avaliar espécies e anúncios por tipo | Ranking PvE |
 | Encontrar a melhor hunt para cada exemplar marcado | Meus melhores farms |
+
+## Atributos base
+
+Os filtros são cumulativos e incluem o mínimo informado em cada campo. Os valores vêm da Pokédex, sem modificadores da conta. A aba exclui a Outland. Desmarcar **Megas** oculta toda a família evolutiva das formas Mega e Primais, inclusive os ramos alternativos. Para limitar a busca às formas finais e espécies que não evoluem, selecione **Só evoluções finais**.
+
+O CSV do jogo não inclui a cadeia evolutiva. Para as espécies com hunt usamos o estágio indicado pela chance da Beast Ball na Wiki do PokeIdle. As linhagens nacionais com Mega foram conferidas pelo campo `evolution_chain_id` da [PokéAPI](https://github.com/PokeAPI/pokeapi/blob/master/data/v2/csv/pokemon_species.csv). Formas regionais seguem as regras próprias do PokeIdle. Ao atualizar a Pokédex, confira novas linhagens e exceções em `atributos.js`.
 
 ## Suas contas e a mudança para o site
 

@@ -4,6 +4,8 @@
 !/.gitattributes
 !/README.md
 !/index.html
+!/atributos.css
+!/atributos.js
 !/bestiario.js
 !/bonus-bestiario.js
 !/farm.css

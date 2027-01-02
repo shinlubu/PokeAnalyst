@@ -1,0 +1,107 @@
+/* O catálogo usa a largura do painel, inclusive com o menu lateral expandido. */
+/* Os bônus não alteram os atributos. Mantém os atalhos e formulários da conta acessíveis. */
+.wrap:has(>#statsPanel:not([hidden]))>.advanced:not(:has(details[open],#accountForm:not([hidden]),#transferPanel:not([hidden]))){display:none}
+#statsPanel{container-type:inline-size}
+#statsPanel [data-stat=hp]{--stat:#86dd9a}
+#statsPanel [data-stat=atk]{--stat:#ff947f}
+#statsPanel [data-stat=def]{--stat:#f1c76c}
+#statsPanel [data-stat=spatk]{--stat:#83bcff}
+#statsPanel [data-stat=spdef]{--stat:#65d9cf}
+#statsPanel [data-stat=spd]{--stat:#c0a0ff}
+.stats-heading,#statsTiers,.stats-order{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.stats-heading{justify-content:space-between}
+#statsPanel .field{margin:0;min-width:0}
+#statsPanel .field label{margin:0 0 6px;display:block}
+#statsPanel select,#statsPanel input:not([type=checkbox]){height:36px;padding:6px 10px;width:100%;min-width:0}
+#statsMinima,.stats-refine{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-top:12px}
+.stats-refine{grid-template-columns:1.4fr 1fr .85fr 1.3fr}
+#statsPanel #statsMinima label{display:flex;gap:6px;align-items:center}
+#statsMinima label::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--stat)}
+.stats-input{position:relative;display:block}
+.stats-input::before{content:"≥";position:absolute;left:11px;top:50%;transform:translateY(-50%);font-size:.92rem;color:#8397af;pointer-events:none}
+#statsMinima input[type=number]{padding-left:29px;font-variant-numeric:tabular-nums}
+#statsMinima input:not(:placeholder-shown){border-color:var(--stat);background:color-mix(in srgb,var(--stat) 6%,#0f1723)}
+#statsMinima input:invalid{border-color:#fb8b82}
+#statsTiers{margin-top:15px;gap:8px}
+#statsTiers label{border:1px solid var(--line);border-radius:8px;display:flex;align-items:center;gap:7px;padding:7px 11px;font-size:.79rem;font-weight:550;color:var(--muted);cursor:pointer}
+#statsTiers input{margin:0;accent-color:var(--accent);width:14px;height:14px;cursor:pointer}
+#statsTiers label:has(:checked){color:var(--text);background:#1c302d;border-color:#345349}
+#statsTiers button{font-size:.75rem}
+#statsStageHint{margin:0 0 0 auto;font-size:.73rem}
+.stats-results{margin-top:14px}
+#statsPanel .stats-order{gap:6px}
+#statsPanel .stats-order label{margin:0 4px 0 0}
+#statsPanel #statsSort{width:auto;height:33px}
+#statsDirection{font-size:1rem;padding:0;width:33px;height:33px}
+#statsTable{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;margin-top:12px;font-size:.8rem;font-variant-numeric:tabular-nums}
+#statsTable th,#statsTable td{padding:11px 8px;border-bottom:1px solid #263547;text-align:left;overflow-wrap:anywhere;line-height:1.35}
+#statsTable thead th{position:sticky;top:var(--toolbar-height,71px);background:var(--panel);z-index:1;border-bottom-color:#37495c;color:#acbad0;font-size:.75rem;font-weight:650;white-space:nowrap;overflow-wrap:normal}
+#statsTable thead button{border:0;background:none;padding:0;font:inherit;color:inherit;text-align:inherit;width:100%}
+#statsTable thead button:hover,#statsTable [aria-sort]{color:var(--accent)}
+#statsTable [aria-sort] button::after{content:" ↓"}
+#statsTable [aria-sort=ascending] button::after{content:" ↑"}
+#statsTable thead .minimum-active{box-shadow:inset 0 -2px var(--stat)}
+#statsTable [data-stat=dex]{width:6%}
+#statsTable [data-stat=name]{width:17%}
+#statsTable [data-stat=types]{width:16%}
+#statsTable [data-stat=pvpRange]{width:9%}
+#statsTable [data-stat=total]{width:7%}
+#statsTable tbody tr:hover{background:#1b2a39}
+#statsTable tbody th{font-size:.84rem}
+#statsTable th small{display:block;margin-top:3px;color:var(--muted);font-weight:500;font-size:.7rem}
+.stats-dex,.stats-range{color:#a7b9d2;font-size:.75rem}
+.stats-types span{display:inline-block;margin:2px 4px 2px 0;font-size:.69rem;font-weight:650;border-radius:6px;padding:3px 6px;color:color-mix(in srgb,var(--type) 44%,white);background:color-mix(in srgb,var(--type) 15%,var(--panel));border:1px solid color-mix(in srgb,var(--type) 35%,var(--line))}
+#statsTable td[data-stat],.stats-total{font-weight:650}
+.stat-track{height:4px;display:block;margin-top:6px;overflow:hidden;background:#2a3a4e;border-radius:3px;max-width:96px}
+.stat-track::before{content:"";display:block;height:100%;width:var(--fill);background:var(--stat);border-radius:3px}
+.stats-total{color:var(--accent)}
+#statsPages{margin-top:16px}
+@container (max-width:1050px){
+  #statsTable th,#statsTable td{padding:10px 4px}
+  #statsTable thead th{font-size:.69rem}
+  #statsTable thead [data-stat=types]{width:14%}
+  #statsTable thead [data-stat=pvpRange]{width:10%}
+  #statsTable thead [data-stat=spatk],#statsTable thead [data-stat=spdef]{width:9%}
+}
+@container (max-width:840px){
+  .stats-refine{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #statsMinima,.stats-refine{gap:9px}
+  #statsTable,#statsTable tbody{display:block}
+  #statsTable thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+  #statsTable thead th{position:static}
+  #statsTable thead button{display:none}
+  #statsTable tbody tr{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));align-items:center;padding:14px 0;border-top:1px solid var(--line);gap:8px}
+  #statsTable tbody td,#statsTable tbody th{padding:0;border:0}
+  #statsTable .stats-dex{grid-area:1/6/2/7;text-align:right}
+  #statsTable tbody th{grid-area:1/1/2/6;font-size:.95rem}
+  .stats-types{grid-area:2/1/3/4}
+  #statsTable .stats-range{grid-area:2/4/3/6;text-align:right}
+  .stats-range::before{content:"PvP · "}
+  #statsTable .stats-total{grid-area:2/6/3/7;text-align:right}
+  .stats-total::before{content:"Total ";color:var(--muted);font-size:.68rem}
+  #statsTable td[data-stat]::before{content:attr(data-label);display:block;font-size:.65rem;color:var(--muted);margin-bottom:3px}
+  #statsPanel .card{padding:14px}
+}
+@container (max-width:620px){
+  #statsMinima{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #statsTiers{display:grid;grid-template-columns:1fr 1fr}
+  #statsTiers button{grid-column:1/-1;justify-self:start;padding:0;min-height:25px}
+  #statsStageHint{grid-column:1/-1;margin:0}
+  #statsPanel .stats-order{width:100%}
+  #statsPanel #statsSort{flex:1;min-width:0}
+  #statsTable tbody tr{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #statsTable .stats-dex{grid-area:1/3/2/4}
+  #statsTable tbody th{grid-area:1/1/2/3}
+  .stats-types{grid-area:2/1/3/3}
+  #statsTable .stats-range{grid-area:2/3/3/4}
+  #statsTable .stats-total{grid-area:3/1/4/4;text-align:left}
+  #statsPanel .stats-heading h2{font-size:.96rem}
+  #statsPanel .stats-refine input,#statsPanel .stats-refine select{padding-inline:6px;font-size:.76rem}
+  #statsPages{gap:4px;font-size:.73rem}
+  #statsPages .compare-button{padding-inline:6px;font-size:.72rem}
+}
+@container (max-width:460px){
+  .stats-refine .field:first-child,.stats-refine .field:last-child{grid-column:span 2}
+  #statsPanel .card{padding:12px}
+  #statsTable .stats-range::before{content:"PvP ";font-size:.67rem}
+}

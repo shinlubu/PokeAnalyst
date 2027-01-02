@@ -7,7 +7,7 @@ import { join } from 'node:path';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const dest = join(root, 'outputs', 'pages');
 const files = [
-  'index.html', 'bestiario.js', 'bonus-bestiario.js', 'farm.css', 'farm.js',
+  'index.html', 'atributos.css', 'atributos.js', 'bestiario.js', 'bonus-bestiario.js', 'farm.css', 'farm.js',
   'ficha.js', 'ginasios.js', 'hunt-model.js', 'mercado.js', 'pokeanalyst.css',
   'pokeanalyst.js', 'pokedex-order.js', 'pokeidle-data.js', 'prey.js',
   'ritmos.js', 'tipos.css', 'tipos.js', 'transferir-contas.js',

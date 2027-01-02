@@ -103,18 +103,24 @@ window.bestFarms = (() => {
     for (const option of goal.children) option.setAttribute('aria-pressed',String(option===button));
     draw();
   };
-  const matches=$('matchPanel');
-  function open(showFarm) {
-    if (showFarm ? !panel.hidden : !matches.hidden) return;
+  const matches=$('matchPanel'), stats=$('statsPanel');
+  const sections={farmTab:panel,matchTab:matches,statsTab:stats};
+  function open(tabId) {
+    if (!sections[tabId].hidden) return;
     if (!panel.hidden) stopFarm();
     renderId++;
     if (!layout.hidden) previous={title:title.textContent,desc:intro.textContent,footer:document.querySelector('.footer').hidden};
     layout.hidden=true;
-    panel.hidden=!showFarm;
-    matches.hidden=showFarm;
+    for (const [id,section] of Object.entries(sections)) section.hidden=id!==tabId;
     document.querySelector('.footer').hidden=true;
-    for (const tab of document.querySelectorAll('.app-tabs button')) tab.setAttribute('aria-pressed',String(tab.id===(showFarm?'farmTab':'matchTab')));
-    if (!showFarm) {
+    for (const tab of document.querySelectorAll('.app-tabs button')) tab.setAttribute('aria-pressed',String(tab.id===tabId));
+    if (tabId==='statsTab') {
+      title.textContent='Atributos base';
+      intro.textContent='Compare os valores da Pokédex sem bônus da conta. Cada Pokémon precisa atingir todos os mínimos preenchidos.';
+      initBaseStats();
+      return;
+    }
+    if (tabId==='matchTab') {
       title.textContent='Confronto de tipos';
       intro.textContent='Escolha um ou dois tipos para comparar o dano causado e recebido contra cada tipagem da hunt.';
       render();
@@ -132,14 +138,14 @@ window.bestFarms = (() => {
   function leave(showPve,showLevel=false) {
     if (layout.hidden) {
       if (!panel.hidden) stopFarm();
-      panel.hidden=true;
-      matches.hidden=true;
+      for (const [id,section] of Object.entries(sections)) {
+        section.hidden=true;
+        $(id).setAttribute('aria-pressed','false');
+      }
       layout.hidden=false;
       title.textContent=previous.title;
       intro.textContent=previous.desc;
       document.querySelector('.footer').hidden=previous.footer;
-      $('farmTab').setAttribute('aria-pressed','false');
-      $('matchTab').setAttribute('aria-pressed','false');
       $('bestiaryTab').setAttribute('aria-pressed',String(!showPve && !showLevel));
       $('levelTab').setAttribute('aria-pressed',String(showLevel));
       $('pveTab').setAttribute('aria-pressed',String(showPve));
@@ -147,8 +153,7 @@ window.bestFarms = (() => {
     }
     switchSection(showPve,showLevel);
   }
-  $('farmTab').onclick=()=>open(true);
-  $('matchTab').onclick=()=>open(false);
+  for (const id of Object.keys(sections)) $(id).onclick=()=>open(id);
   $('levelTab').onclick=()=>leave(false,true);
   $('pveTab').onclick=()=>leave(true);
   $('bestiaryTab').onclick=()=>leave(false);

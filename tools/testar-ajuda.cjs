@@ -32,7 +32,7 @@ const url=require('node:url').pathToFileURL(require('node:path').join(__dirname,
       await close();
     }
     assert.deepEqual(await snapshot(),before);
-    for(const tab of ['bestiaryTab','levelTab','matchTab','pveTab','farmTab']){
+    for(const tab of ['bestiaryTab','statsTab','levelTab','matchTab','pveTab','farmTab']){
       await click('#'+tab);
       await open('active',tab);
       await close();
