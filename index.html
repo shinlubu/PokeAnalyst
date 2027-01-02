@@ -452,7 +452,7 @@
   <link rel="stylesheet" href="farm.css?v=3">
   <link rel="stylesheet" href="tipos.css?v=3">
   <link rel="stylesheet" href="pokeanalyst.css?v=5">
-  <link rel="stylesheet" href="atributos.css?v=1">
+  <link rel="stylesheet" href="atributos.css?v=2">
 </head>
 <body>
   <noscript>Ative o JavaScript para simular as hunts do PokeAnalyst no seu navegador.</noscript>
@@ -745,6 +745,7 @@
           <label><input type="checkbox" value="legend" checked> Lendários</label>
           <label><input type="checkbox" value="myth" checked> Míticos</label>
           <label><input type="checkbox" value="mega" aria-describedby="statsStageHint" checked> Megas</label>
+          <label id="statsPreMegaOption" hidden><input type="checkbox" id="statsPreMega" aria-describedby="statsStageHint"> Mostrar finais pré-Mega</label>
           <button type="button" id="statsToggle" class="guide-link">Desmarcar todos</button>
           <span id="statsStageHint" class="hint"></span>
         </div>
@@ -903,9 +904,9 @@
       <details id="guide-statsTab" data-keywords="analisador stats base mínimos atributos BST tier lendário mítico mega evolução final alcance pvp">
         <summary data-icon="sliders">Atributos base</summary>
         <p>Preencha os mínimos que quiser. Com HP 90, DEF 100 e SP.DEF 110, a lista mostra quem atinge ou supera <b>os três valores ao mesmo tempo</b>. Deixe os demais campos vazios. Os atributos vêm da Pokédex, sem nível, IVs, refino ou bônus da conta.</p>
-        <p>Combine categorias ou use <b>Desmarcar todos</b> e escolha apenas uma. A lista exclui a Outland. As formas Mega e Primais ficam em <b>Megas</b>, inclusive as de lendários ou míticos.</p>
-        <p>Ao desmarcar <b>Megas</b>, a linhagem inteira sai da lista, incluindo pré-evoluções, ramificações e formas finais. Por exemplo, saem Charmander, Charmeleon, Charizard e as duas Megas. As formas regionais têm linhagens próprias.</p>
-        <p><b>Só evoluções finais</b> inclui quem chegou ao fim da evolução comum e quem não evolui. Para ver só as finais sem nenhuma Mega na família, escolha essa opção e desmarque <b>Megas</b>.</p>
+        <p>Com apenas <b>Megas</b> marcado, a lista mostra as Megas de espécies comuns. Marque também <b>Lendários</b> para incluir Mega Mewtwo e as formas Primais, ou <b>Míticos</b> para incluir Mega Diancie e outros míticos. A lista exclui a Outland.</p>
+        <p>Desmarque <b>Megas</b> para ocultar a linhagem inteira, inclusive os ramos alternativos. Se quiser manter as formas finais que podem megaevoluir, marque <b>Mostrar finais pré-Mega</b>. Por exemplo, Charizard volta à lista, mas Charmander, Charmeleon e as duas Megas continuam fora. As formas regionais têm linhagens próprias.</p>
+        <p><b>Só evoluções finais</b> inclui quem chegou ao fim da evolução comum e quem não evolui. Com <b>Ainda evoluem</b>, a opção de mostrar as finais pré-Mega fica oculta.</p>
         <p>Filtre por tipo ou pelo alcance exato no PvP. Selecione uma coluna para ordenar a lista inteira e selecione de novo para inverter. O total soma os seis atributos base.</p>
       </details>
       <details id="guide-matchTab">
@@ -3215,7 +3216,7 @@
   </script>
   <script src="transferir-contas.js?v=11"></script>
   <script src="tipos.js?v=3"></script>
-  <script src="atributos.js?v=1"></script>
+  <script src="atributos.js?v=2"></script>
   <script src="farm.js?v=13"></script>
 </body>
 </html>

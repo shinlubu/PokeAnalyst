@@ -5,7 +5,8 @@ function initBaseStats() {
   const stats={hp:'HP',atk:'ATK',def:'DEF',spatk:'SP.ATK',spdef:'SP.DEF',spd:'SPD'};
   const keys=Object.keys(stats);
   const categories={normal:'Normal',legend:'Lendário',myth:'Mítico',mega:'Mega'};
-  const tiers=Array.from($('statsTiers').querySelectorAll('input'));
+  const tiers=Array.from($('statsTiers').querySelectorAll('input[value]'));
+  const preMega=$('statsPreMega');
   const stage=$('statsStage'), type=$('statsType'), range=$('statsRange'), search=$('statsSearch');
   // O CSV não tem coluna de estágio. A Wiki do PokeIdle dá a mesma chance
   // de Beast Ball (1,88%) às formas finais de hunt.
@@ -37,11 +38,15 @@ function initBaseStats() {
   }
   const catalog=speciesIndex.filter(({mon})=>!isOutlandPokemon(mon)).map(({mon,dex,name})=>{
     const special=specialSpeciesName(mon.name);
-    const tier=mon.capture==='mega' ? 'mega' : !special ? 'normal' : mythicals.has(special) ? 'myth' : 'legend';
+    // Lendários e míticos mantêm a categoria da espécie. A linhagem exige Megas em separado.
+    const tier=special ? (mythicals.has(special) ? 'myth' : 'legend') :
+      (mon.capture==='mega' ? 'mega' : 'normal');
     const final=tier==='normal' ? mon.balls.beast?.percent===1.88 : !specialEvolvers.has(mon.name);
     const inMegaLine=mon.capture==='mega' || lineage.has(Number(dex));
+    // Exclui ramos sem Mega própria (Slowking) e estágios intermediários (Floette).
+    const preMegaFinal=final && origins.has(Number(dex));
     const total=keys.reduce((sum,key)=>sum+mon[key],0);
-    return {mon,dex:Number(dex),name,tier,final,inMegaLine,total};
+    return {mon,dex:Number(dex),name,tier,final,inMegaLine,preMegaFinal,total};
   });
 
   const fields=keys.map(key=>{
@@ -73,8 +78,15 @@ function initBaseStats() {
     const selected=new Set(tiers.filter(t=>t.checked).map(t=>t.value));
     $('statsToggle').textContent=selected.size===tiers.length?'Desmarcar todos':'Marcar todos';
     const withMega=selected.has('mega');
-    $('statsStageHint').textContent=withMega ? 'Desmarque Megas para ocultar toda a linhagem.' :
-      'Linhagens com Mega ocultas, incluindo as pré-evoluções e ramificações.';
+    const offerPreMega=!withMega && selected.size>0 && stage.value!=='early';
+    $('statsPreMegaOption').hidden=!offerPreMega;
+    const keepFinals=offerPreMega && preMega.checked;
+    const hint=$('statsStageHint');
+    if (!selected.size) hint.textContent='';
+    else if (keepFinals) hint.textContent='Mantém as finais com Mega própria, como Charizard.';
+    else if (!withMega) hint.textContent='Todas as linhagens com Mega estão ocultas.';
+    else if (!selected.has('legend') || !selected.has('myth')) hint.textContent='Para ver Megas lendários ou míticos, marque também a categoria da espécie.';
+    else hint.textContent='Desmarque Megas para ocultar a linhagem ou manter as finais pré-Mega.';
     const term=normalizeSpecies(search.value).replace(/^#/,'');
     const minimum=fields.map(field=>field.valueAsNumber || 0);
     const invalid=fields.some(field=>!field.validity.valid);
@@ -82,7 +94,7 @@ function initBaseStats() {
       head.querySelector('[data-stat="'+key+'"]').classList.toggle('minimum-active',minimum[i]>0);
     }
     rows=invalid ? [] : catalog.filter(row=>
-      selected.has(row.tier) && (withMega || !row.inMegaLine) &&
+      selected.has(row.tier) && (withMega || !row.inMegaLine || (keepFinals && row.preMegaFinal)) &&
       (!stage.value || row.final===(stage.value==='final')) &&
       (!type.value || row.mon.types.includes(type.value)) &&
       (!range.value || row.mon.pvpRange===Number(range.value)) &&
@@ -115,8 +127,11 @@ function initBaseStats() {
     flip.setAttribute('aria-label',flip.title);
     draw(0);
   }
-  function rowMarkup({mon,dex,tier,final,inMegaLine,total}) {
-    const stageLabel=tier==='mega'?'':(final?' · Final':' · Evolui')+(inMegaLine?' · Linha Mega':'');
+  function rowMarkup({mon,dex,tier,final,inMegaLine,preMegaFinal,total}) {
+    let stageLabel='';
+    if (preMegaFinal) stageLabel=' · Final pré-Mega';
+    else if (mon.capture!=='mega') stageLabel=(final?' · Final':' · Evolui')+(inMegaLine?' · Linha Mega':'');
+    else if (tier!=='mega') stageLabel=mon.name.startsWith('Primal ')?' · Primal':' · Mega';
     const badges=mon.types.map(t=>{
       const label=typeNames[t];
       return '<span style="--type:'+colors[label]+'">'+label+'</span>';

@@ -30,15 +30,30 @@ const url=pathToFileURL(resolve(__dirname,'../index.html')).href;
     await p.goto(url);
     await click('#statsTab');
     await count(1227);
+    assert.ok(await p.isHidden('#statsPreMega'));
     const snapshot=await p.evaluate(()=>JSON.stringify(localStorage));
     const all=await readAll();
-    const original=await p.evaluate(()=>allSpecies.filter(m=>!isOutlandPokemon(m)).map(m=>({
+    // Verifica o intervalo da Wiki independentemente do filtro usado pela aba.
+    const outland=await p.evaluate(()=>allSpecies.filter(m=>{
+      const n=window.POKEIDLE_DEX_ORDER[m.name];
+      return n>=2001 && n<=2058;
+    }).map(m=>m.name));
+    assert.equal(outland.length,58);
+    const original=await p.evaluate(excluded=>allSpecies.filter(m=>!excluded.includes(m.name)).map(m=>({
       name:m.name,dex:window.POKEIDLE_DEX_ORDER[m.name],
       stats:[m.hp,m.atk,m.def,m.spatk,m.spdef,m.spd,m.hp+m.atk+m.def+m.spatk+m.spdef+m.spd]
-    })));
+    })),outland);
     assert.deepEqual(all.map(({tier,...r})=>r),original);
     assert.ok(!all.some(r=>r.dex>=2001 && r.dex<=2058));
-    assert.equal(all.filter(r=>r.tier==='mega').length,95);
+    const specialForms={
+      legend:['Mega Mewtwo X','Mega Mewtwo Y','Mega Latias','Mega Latios','Primal Kyogre',
+        'Primal Groudon','Mega Rayquaza','Mega Heatran','Mega Zygarde'],
+      myth:['Mega Darkrai','Mega Diancie','Mega Magearna','Mega Zeraora']
+    };
+    const isMega=r=>/^(Mega|Primal) /.test(r.name);
+    const commonMegas=all.filter(r=>isMega(r) && !specialForms.legend.includes(r.name) && !specialForms.myth.includes(r.name));
+    assert.equal(commonMegas.length,82);
+    assert.deepEqual(all.filter(r=>r.tier==='mega'),commonMegas);
     assert.equal(all.filter(r=>r.tier==='normal').length,991);
     assert.equal(all.find(r=>r.name==='Hoopa Unbound').tier,'myth');
     assert.equal(all.find(r=>r.name==='Xurkitree').tier,'legend');
@@ -46,6 +61,21 @@ const url=pathToFileURL(resolve(__dirname,'../index.html')).href;
     assert.ok((await displayed()).length===40);
     await p.fill('#statsSearch','Brave Alakazam');
     await count(0);
+    await click('#statsReset');
+    await click('#statsToggle');
+    await click('#statsTiers [value=mega]');
+    await count(82);
+    assert.deepEqual(await readAll(),commonMegas);
+    for(const [tier,special] of Object.entries(specialForms)){
+      const selector='#statsTiers [value='+tier+']';
+      await click(selector);
+      const combined=await readAll();
+      assert.deepEqual(combined.filter(r=>isMega(r) && r.tier===tier).map(r=>r.name).sort(),[...special].sort());
+      assert.equal(combined.filter(isMega).length,commonMegas.length+special.length);
+      await click(selector);
+      await count(82);
+    }
+    await click('#statsReset');
     await p.fill('#statsSearch','#006');
     await count(1);
     assert.equal((await displayed())[0].name,'Charizard');
@@ -78,19 +108,49 @@ const url=pathToFileURL(resolve(__dirname,'../index.html')).href;
     await click('#statsReset');
     await click('#statsTiers [value=mega]');
     await count(944);
+    assert.ok(await p.isVisible('#statsPreMega'));
+    assert.ok(!await p.isChecked('#statsPreMega'));
     const filtered=await readAll();
     const names=new Set(filtered.map(r=>r.name));
     for(const n of ['Charmander','Charmeleon','Charizard','Pichu','Ralts','Gallade','Gardevoir',
         'Slowking','Kleavor','Florges','Flabebe','Zygarde Complete','Kyogre','Mewtwo','Darkrai']) {
       assert.ok(!names.has(n),n);
     }
-    for(const r of all.filter(r=>r.tier==='mega')){
+    for(const r of all.filter(isMega)){
       assert.ok(!names.has(r.name));
       assert.ok(!names.has(r.name.replace(/^(Mega|Primal) /,'').replace(/ [XYZ]$/,'')));
     }
     for(const n of ['Umbreon','Galarian Slowbro','Alolan Raichu','Ogerpon Wellspring','Hoopa Unbound']) {
       assert.ok(names.has(n),n);
     }
+    await click('#statsPreMega');
+    await count(1032);
+    const withFinals=await readAll();
+    const expected=new Set(all.filter(isMega).map(r=>r.name.replace(/^(Mega|Primal) /,'').replace(/ [XYZ]$/,'')));
+    expected.delete('Floette'); // Ainda evolui para Florges.
+    assert.deepEqual(new Set(withFinals.filter(r=>!names.has(r.name)).map(r=>r.name)),expected);
+    assert.deepEqual(withFinals.filter(r=>names.has(r.name)),filtered);
+    assert.ok(!withFinals.some(isMega));
+    await p.selectOption('#statsStage','final');
+    await count(644);
+    await click('#statsTiers [value=legend]');
+    await click('#statsTiers [value=myth]');
+    await count(512);
+    await p.fill('#statsSearch','Char');
+    assert.deepEqual((await displayed()).filter(r=>r.name.startsWith('Char')).map(r=>r.name),['Charizard']);
+    await p.fill('#statsSearch','Mewtwo');
+    await count(0);
+    await p.fill('#statsSearch','Darkrai');
+    await count(0);
+    await p.fill('#statsSearch','');
+    await p.selectOption('#statsStage','early');
+    assert.ok(await p.isHidden('#statsPreMega'));
+    await count(381);
+    await click('#statsTiers [value=mega]');
+    assert.ok(await p.isHidden('#statsPreMega'));
+    await click('#statsReset');
+    await click('#statsTiers [value=mega]');
+    assert.ok(!await p.isChecked('#statsPreMega'));
     await p.selectOption('#statsStage','final');
     await count(556);
     await p.fill('#statsSearch','Eevee');
@@ -123,7 +183,11 @@ const url=pathToFileURL(resolve(__dirname,'../index.html')).href;
     await click('#statsReset');
     await p.selectOption('#statsSort','hp');
     assert.equal((await displayed())[0].stats[0],255);
+    await click('#statsTiers [value=mega]');
+    await click('#statsPreMega');
+    await count(1032);
+    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
     assert.deepEqual(errors,[]);
-    console.log('Atributos base OK. 1227 formas sem Outland, 944 sem linhagens Mega, 556 finais.');
+    console.log('Atributos base OK. 1227 formas sem Outland, 82 Megas comuns, 9 formas lendárias e 4 míticas, 944 sem linhagens Mega, 556 finais e 88 finais pré-Mega opcionais.');
   }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
