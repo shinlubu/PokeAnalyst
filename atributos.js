@@ -4,9 +4,8 @@ function initBaseStats() {
   if (table.tHead.rows[0].cells.length) return;
   const stats={hp:'HP',atk:'ATK',def:'DEF',spatk:'SP.ATK',spdef:'SP.DEF',spd:'SPD'};
   const keys=Object.keys(stats);
-  const categories={normal:'Normal',legend:'Lendário',myth:'Mítico',mega:'Mega'};
-  const tiers=Array.from($('statsTiers').querySelectorAll('input[value]'));
-  const preMega=$('statsPreMega');
+  const categories={normal:'Normal',legend:'Lendário',myth:'Mítico',mega:'Mega',preMega:'Final pré-Mega'};
+  const tiers=Array.from($('statsTiers').querySelectorAll('input'));
   const stage=$('statsStage'), type=$('statsType'), range=$('statsRange'), search=$('statsSearch');
   // O CSV não tem coluna de estágio. A Wiki do PokeIdle dá a mesma chance
   // de Beast Ball (1,88%) às formas finais de hunt.
@@ -38,13 +37,14 @@ function initBaseStats() {
   }
   const catalog=speciesIndex.filter(({mon})=>!isOutlandPokemon(mon)).map(({mon,dex,name})=>{
     const special=specialSpeciesName(mon.name);
-    // Lendários e míticos mantêm a categoria da espécie. A linhagem exige Megas em separado.
-    const tier=special ? (mythicals.has(special) ? 'myth' : 'legend') :
-      (mon.capture==='mega' ? 'mega' : 'normal');
-    const final=tier==='normal' ? mon.balls.beast?.percent===1.88 : !specialEvolvers.has(mon.name);
-    const inMegaLine=mon.capture==='mega' || lineage.has(Number(dex));
+    const isMega=mon.capture==='mega';
+    const final=isMega || (special ? !specialEvolvers.has(mon.name) : mon.balls.beast?.percent===1.88);
+    const inMegaLine=isMega || lineage.has(Number(dex));
     // Exclui ramos sem Mega própria (Slowking) e estágios intermediários (Floette).
     const preMegaFinal=final && origins.has(Number(dex));
+    // As espécies especiais exigem a raridade e a forma selecionadas.
+    const tier=special ? (mythicals.has(special) ? 'myth' : 'legend') :
+      (isMega ? 'mega' : preMegaFinal ? 'preMega' : 'normal');
     const total=keys.reduce((sum,key)=>sum+mon[key],0);
     return {mon,dex:Number(dex),name,tier,final,inMegaLine,preMegaFinal,total};
   });
@@ -77,32 +77,41 @@ function initBaseStats() {
   function filter() {
     const selected=new Set(tiers.filter(t=>t.checked).map(t=>t.value));
     $('statsToggle').textContent=selected.size===tiers.length?'Desmarcar todos':'Marcar todos';
-    const withMega=selected.has('mega');
-    const offerPreMega=!withMega && selected.size>0 && stage.value!=='early';
-    $('statsPreMegaOption').hidden=!offerPreMega;
-    const keepFinals=offerPreMega && preMega.checked;
+    const withMega=selected.has('mega'), withPreMega=selected.has('preMega');
     const hint=$('statsStageHint');
     if (!selected.size) hint.textContent='';
-    else if (keepFinals) hint.textContent='Mantém as finais com Mega própria, como Charizard.';
+    else if (stage.value==='early') hint.textContent='O filtro “Ainda evoluem” exclui as formas pré-Mega e Mega.';
+    else if (!withMega && withPreMega) hint.textContent='Mantém as finais pré-Mega, como Venusaur, sem as Megas.';
     else if (!withMega) hint.textContent='Todas as linhagens com Mega estão ocultas.';
     else if (!selected.has('legend') || !selected.has('myth')) hint.textContent='Para ver Megas lendários ou míticos, marque também a categoria da espécie.';
-    else hint.textContent='Desmarque Megas para ocultar a linhagem ou manter as finais pré-Mega.';
-    const term=normalizeSpecies(search.value).replace(/^#/,'');
+    else hint.textContent='Desmarque Megas e Pré-Mega para ocultar a linhagem inteira.';
+    const term=normalizeSpecies(search.value).replace(/^#/,'').replace(/^(mega)?ven[ou]ss?auro?$/,'$1venusaur');
     const minimum=fields.map(field=>field.valueAsNumber || 0);
     const invalid=fields.some(field=>!field.validity.valid);
     for (const [i,key] of keys.entries()) {
       head.querySelector('[data-stat="'+key+'"]').classList.toggle('minimum-active',minimum[i]>0);
     }
     rows=invalid ? [] : catalog.filter(row=>
-      selected.has(row.tier) && (withMega || !row.inMegaLine || (keepFinals && row.preMegaFinal)) &&
+      selected.has(row.tier) && (row.preMegaFinal ? withPreMega : withMega || !row.inMegaLine) &&
       (!stage.value || row.final===(stage.value==='final')) &&
       (!type.value || row.mon.types.includes(type.value)) &&
       (!range.value || row.mon.pvpRange===Number(range.value)) &&
       (!term || row.name.includes(term) || row.dex===Number(term)) &&
       keys.every((key,i)=>row.mon[key]>=minimum[i]));
-    $('statsEmpty').textContent=invalid ? 'Use números inteiros a partir de zero nos mínimos.' :
+    const empty=$('statsEmpty');
+    empty.textContent=invalid ? 'Use números inteiros a partir de zero nos mínimos.' :
       !selected.size ? 'Marque pelo menos uma categoria.' :
       'Nenhum Pokémon atende a todos os filtros. Reduza um mínimo ou limpe os filtros.';
+    if (!invalid && selected.size && term && !rows.length) {
+      const target=catalog.find(r=>r.name===term || r.dex===Number(term));
+      if (target) {
+        const below=keys.flatMap((key,i)=>target.mon[key]<minimum[i] ?
+          [stats[key]+' '+target.mon[key]+' (mínimo '+minimum[i]+')'] : []);
+        if (target.preMegaFinal && !withPreMega) empty.textContent='Marque Pré-Mega para incluir '+target.mon.name+'.';
+        else if (target.final && stage.value==='early') empty.textContent=target.mon.name+' é uma forma final. Altere o filtro Evolução.';
+        else if (below.length) empty.textContent=target.mon.name+' está abaixo dos mínimos em '+below.join(' e ')+'.';
+      }
+    }
     orderRows();
   }
   function setOrder(key) {
@@ -129,7 +138,7 @@ function initBaseStats() {
   }
   function rowMarkup({mon,dex,tier,final,inMegaLine,preMegaFinal,total}) {
     let stageLabel='';
-    if (preMegaFinal) stageLabel=' · Final pré-Mega';
+    if (preMegaFinal) stageLabel=tier==='preMega'?'':' · Final pré-Mega';
     else if (mon.capture!=='mega') stageLabel=(final?' · Final':' · Evolui')+(inMegaLine?' · Linha Mega':'');
     else if (tier!=='mega') stageLabel=mon.name.startsWith('Primal ')?' · Primal':' · Mega';
     const badges=mon.types.map(t=>{

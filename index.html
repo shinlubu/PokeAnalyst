@@ -745,7 +745,7 @@
           <label><input type="checkbox" value="legend" checked> Lendários</label>
           <label><input type="checkbox" value="myth" checked> Míticos</label>
           <label><input type="checkbox" value="mega" aria-describedby="statsStageHint" checked> Megas</label>
-          <label id="statsPreMegaOption" hidden><input type="checkbox" id="statsPreMega" aria-describedby="statsStageHint"> Mostrar finais pré-Mega</label>
+          <label id="statsPreMegaOption"><input type="checkbox" id="statsPreMega" value="preMega" aria-describedby="statsStageHint" checked> Pré-Mega</label>
           <button type="button" id="statsToggle" class="guide-link">Desmarcar todos</button>
           <span id="statsStageHint" class="hint"></span>
         </div>
@@ -905,8 +905,9 @@
         <summary data-icon="sliders">Atributos base</summary>
         <p>Preencha os mínimos que quiser. Com HP 90, DEF 100 e SP.DEF 110, a lista mostra quem atinge ou supera <b>os três valores ao mesmo tempo</b>. Deixe os demais campos vazios. Os atributos vêm da Pokédex, sem nível, IVs, refino ou bônus da conta.</p>
         <p>Com apenas <b>Megas</b> marcado, a lista mostra as Megas de espécies comuns. Marque também <b>Lendários</b> para incluir Mega Mewtwo e as formas Primais, ou <b>Míticos</b> para incluir Mega Diancie e outros míticos. A lista exclui a Outland.</p>
-        <p>Desmarque <b>Megas</b> para ocultar a linhagem inteira, inclusive os ramos alternativos. Se quiser manter as formas finais que podem megaevoluir, marque <b>Mostrar finais pré-Mega</b>. Por exemplo, Charizard volta à lista, mas Charmander, Charmeleon e as duas Megas continuam fora. As formas regionais têm linhagens próprias.</p>
-        <p><b>Só evoluções finais</b> inclui quem chegou ao fim da evolução comum e quem não evolui. Com <b>Ainda evoluem</b>, a opção de mostrar as finais pré-Mega fica oculta.</p>
+        <p><b>Pré-Mega</b> já vem marcada. Desmarque <b>Megas</b> para manter Venusaur sem Bulbasaur, Ivysaur ou Mega Venusaur. Desmarque as duas para ocultar a linhagem inteira, inclusive os ramos alternativos. As formas regionais têm linhagens próprias.</p>
+        <p>Para ver só as formas finais que podem megaevoluir, clique em <b>Desmarcar todos</b> e marque <b>Pré-Mega</b>. Para incluir as de lendários ou míticos, marque também a categoria correspondente. Os mínimos dos atributos continuam valendo.</p>
+        <p><b>Só evoluções finais</b> inclui quem chegou ao fim da evolução comum e quem não evolui. <b>Ainda evoluem</b> exclui as formas pré-Mega e Mega.</p>
         <p>Filtre por tipo ou pelo alcance exato no PvP. Selecione uma coluna para ordenar a lista inteira e selecione de novo para inverter. O total soma os seis atributos base.</p>
       </details>
       <details id="guide-matchTab">
@@ -3216,7 +3217,7 @@
   </script>
   <script src="transferir-contas.js?v=11"></script>
   <script src="tipos.js?v=3"></script>
-  <script src="atributos.js?v=2"></script>
+  <script src="atributos.js?v=3"></script>
   <script src="farm.js?v=13"></script>
 </body>
 </html>

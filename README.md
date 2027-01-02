@@ -24,9 +24,9 @@ Calculadora independente de PvE para jogadores de PokeIdle. Compare sua equipe c
 
 Os filtros são cumulativos e incluem o mínimo informado em cada campo. Os valores vêm da Pokédex, sem modificadores da conta. A aba exclui a Outland.
 
-Com apenas **Megas** marcado, aparecem as Megas de espécies comuns. As formas Mega e Primais de lendários e míticos exigem também a categoria correspondente. Desmarcar **Megas** oculta toda a família evolutiva das formas Mega e Primais, inclusive os ramos alternativos.
+**Megas** e **Pré-Mega** são independentes e começam marcadas. Com apenas **Megas** marcado, aparecem as Megas de espécies comuns. Com apenas **Pré-Mega**, aparecem as formas finais comuns com Mega própria. Para incluir as formas de lendários ou míticos, marque também a categoria correspondente.
 
-Para manter Charizard sem incluir Charmander, Charmeleon e as duas Megas, desmarque **Megas** e ative **Mostrar finais pré-Mega**. A opção recupera apenas as formas finais com Mega ou Primal própria, respeitando as categorias selecionadas. Para limitar toda a lista às formas finais e espécies que não evoluem, selecione **Só evoluções finais**.
+Desmarque **Megas** e mantenha **Pré-Mega** para ver Venusaur sem Bulbasaur, Ivysaur ou Mega Venusaur. Desmarque as duas para ocultar toda a família evolutiva, inclusive os ramos alternativos. Para limitar toda a lista às formas finais e espécies que não evoluem, selecione **Só evoluções finais**.
 
 O CSV do jogo não inclui a cadeia evolutiva. Para as espécies com hunt usamos o estágio indicado pela chance da Beast Ball na Wiki do PokeIdle. As linhagens nacionais com Mega foram conferidas pelo campo `evolution_chain_id` da [PokéAPI](https://github.com/PokeAPI/pokeapi/blob/master/data/v2/csv/pokemon_species.csv). Formas regionais seguem as regras próprias do PokeIdle. Ao atualizar a Pokédex, confira novas linhagens e exceções em `atributos.js`.
 
